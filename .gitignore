@@ -1,0 +1,13 @@
+# Internal strategy / go-to-market doc, not for the public portfolio repo
+STRATEGY.md
+
+# Proxy operational artifacts (no secrets, but internal)
+ai-proxy/setup-proxy.sh
+ai-proxy/.worker-url
+
+# OS / tooling cruft
+.DS_Store
+.playwright-mcp/
+
+# Wrangler local cache (account info, build cache)
+.wrangler/

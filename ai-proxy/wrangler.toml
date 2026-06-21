@@ -1,0 +1,21 @@
+name = "invariant-ai"
+main = "worker.js"
+compatibility_date = "2024-10-01"
+
+# Rate-limit counters. Create with:  wrangler kv namespace create RATE_LIMIT
+# then paste the printed id below and uncomment.
+kv_namespaces = [{ binding = "RATE_LIMIT", id = "80da34fe9b2e4b44b400da37f58ddb66" }]
+
+[vars]
+# Not secret. The Azure resource endpoint (Resource 1 from CLAUDE.md). Safe to keep here.
+AZURE_ENDPOINT   = "https://ai-rohitjaiswals8922ai116242085264.cognitiveservices.azure.com/"
+CHAT_DEPLOYMENT  = "gpt-4o"
+AZURE_API_VERSION = "2024-10-21"
+DAILY_CHAT       = "25"
+# Comma-separated list of site origins allowed to call this Worker. No trailing slash.
+# e.g. "https://invariant.z20.web.core.windows.net"
+ALLOWED_ORIGINS  = "https://rohitjz.github.io"
+
+# The API key is a SECRET, never written in any file. Set it once after deploy with:
+#   wrangler secret put AZURE_API_KEY
+# and paste the Resource 1 key at the prompt.

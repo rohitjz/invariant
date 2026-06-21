@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Invariant — the laws underneath your problem</title>
+<meta name="description" content="A thinking tool. Describe what you're stuck on and watch the universal law underneath it light up: the mechanism, where it breaks, and what to do. Grounded in real science, honest about the limits, and showing where a sage found the same pattern first." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23d9a24a' stroke-width='2'/%3E%3Cline x1='8' y1='13' x2='24' y2='13' stroke='%23d9a24a' stroke-width='2'/%3E%3Cline x1='8' y1='19' x2='24' y2='19' stroke='%23d9a24a' stroke-width='2'/%3E%3C/svg%3E" />
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#0c0e12; --ink-2:#11141a; --ink-3:#161a21;
+    --paper:#e9e3d6; --paper-dim:#b4ae9f; --mute:#7e7a6e;
+    --line:rgba(233,227,214,.12); --line-soft:rgba(233,227,214,.07);
+    --amber:#d9a24a;
+    --est:#8fb6a0; --eme:#d9a24a; --ana:#9aa1b2;
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Hoefler Text',Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+  }
+  html,body{height:100%}
+  body{
+    background:var(--ink); color:var(--paper); font-family:var(--serif);
+    font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility; overflow:hidden;
+  }
+  ::selection{background:rgba(217,162,74,.26);color:#fff}
+  button{font-family:inherit;color:inherit}
+  .mono{font-family:var(--mono)}
+
+  /* ----------  APP SHELL  ---------- */
+  .app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+
+  .appbar{
+    display:flex;align-items:center;gap:18px;height:60px;flex:0 0 auto;
+    padding:0 18px;border-bottom:1px solid var(--line-soft);
+    background:rgba(12,14,18,.78);
+    -webkit-backdrop-filter:saturate(140%) blur(10px);backdrop-filter:saturate(140%) blur(10px);
+    position:relative;z-index:30;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);
+    font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--paper);flex:0 0 auto;cursor:default}
+  .brand svg{width:21px;height:21px;display:block}
+  .brand b{font-weight:400}
+
+  /* command bar */
+  .cmd{position:relative;flex:1 1 auto;max-width:540px;margin:0 auto}
+  .cmd-field{display:flex;align-items:center;gap:10px;background:var(--ink-3);
+    border:1px solid var(--line);border-radius:10px;padding:0 6px 0 14px;transition:.18s}
+  .cmd-field:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px rgba(217,162,74,.12)}
+  .cmd-field svg{width:16px;height:16px;color:var(--mute);flex:0 0 auto}
+  .cmd input{flex:1;background:none;border:none;outline:none;color:var(--paper);
+    font-family:var(--serif);font-size:1rem;padding:11px 0}
+  .cmd input::placeholder{color:var(--mute)}
+  .cmd-go{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--amber);color:#1a1206;font-weight:600;border:none;border-radius:7px;padding:8px 14px;cursor:pointer;transition:.15s}
+  .cmd-go:hover{background:#e7b461}
+  .cmd-ex{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--ink-2);
+    border:1px solid var(--line);border-radius:10px;padding:8px;display:none;flex-wrap:wrap;gap:7px;
+    box-shadow:0 30px 70px -28px rgba(0,0,0,.85);z-index:40}
+  .cmd-ex.show{display:flex}
+  .cmd-ex .lbl{width:100%;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--mute);padding:4px 4px 2px}
+  .ex{font-family:var(--sans);font-size:13px;color:var(--paper-dim);padding:7px 12px;border:1px solid var(--line);
+    border-radius:999px;cursor:pointer;background:rgba(233,227,214,.015);transition:.15s;line-height:1.2}
+  .ex:hover{border-color:var(--amber);color:var(--paper);background:rgba(217,162,74,.07)}
+
+  .appbar-right{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .viewtoggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .viewtoggle .vt{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--paper-dim);background:transparent;border:none;padding:8px 13px;cursor:pointer;transition:.15s}
+  .viewtoggle .vt.active{background:var(--amber);color:#1a1206;font-weight:600}
+  .iconbtn{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--paper-dim);background:transparent;border:1px solid var(--line);border-radius:8px;
+    padding:8px 13px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+  .iconbtn:hover{border-color:var(--amber);color:var(--paper)}
+  .iconbtn svg{width:15px;height:15px}
+
+  /* ----------  MAIN WORKSPACE  ---------- */
+  .main{position:relative;flex:1 1 auto;overflow:hidden;
+    background:radial-gradient(130% 100% at 50% 32%, rgba(20,24,31,.5), rgba(9,11,15,.96) 80%)}
+  #galaxy{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #galaxy.grabbing{cursor:grabbing}
+
+  /* floating rail */
+  .rail{position:absolute;left:16px;top:16px;width:236px;z-index:12;
+    background:rgba(13,16,21,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .rail h4{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+  .famlist{display:flex;flex-direction:column;gap:3px}
+  .famitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;
+    border-radius:7px;padding:7px 8px;cursor:pointer;color:var(--paper-dim);font-size:.92rem;transition:.14s}
+  .famitem:hover{background:rgba(233,227,214,.04);color:var(--paper)}
+  .famitem.active{background:rgba(217,162,74,.1);color:var(--paper)}
+  .famitem .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .famitem .ct{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--mute)}
+  .rail-actions{display:flex;gap:8px;border-top:1px solid var(--line-soft);padding-top:13px}
+  .rail-btn{flex:1;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--paper-dim);background:transparent;border:1px solid var(--line);border-radius:7px;
+    padding:8px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .rail-btn:hover{border-color:var(--amber);color:var(--paper)}
+  .rail-btn svg{width:12px;height:12px}
+  .rail-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);
+    font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-dim);background:transparent;
+    border:1px solid var(--line);border-radius:7px;padding:9px 12px;cursor:pointer;transition:.15s}
+  .rail-toggle:hover{border-color:var(--amber);color:var(--paper)}
+  .rail-toggle .sw{font-size:9px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+  .rail-toggle.active{color:var(--paper)}
+  .rail-toggle.active .sw{color:#1a1206;background:var(--amber);border-color:var(--amber)}
+
+  .ghint{position:absolute;left:50%;transform:translateX(-50%);bottom:15px;z-index:11;
+    font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--mute);text-align:center;pointer-events:none;
+    background:rgba(12,14,18,.5);padding:5px 12px;border-radius:999px}
+  .gcontrols{position:absolute;right:16px;bottom:16px;z-index:12;display:flex;gap:8px}
+  .gbtn{width:38px;height:38px;border-radius:9px;background:rgba(15,18,24,.85);border:1px solid var(--line);
+    color:var(--paper-dim);font-family:var(--mono);font-size:17px;cursor:pointer;display:grid;place-items:center;transition:.15s}
+  .gbtn:hover{border-color:var(--amber);color:var(--paper)}
+  .gbtn svg{width:16px;height:16px}
+
+  .gtooltip{position:absolute;z-index:14;max-width:268px;background:rgba(15,18,24,.97);border:1px solid var(--line);
+    border-radius:10px;padding:13px 15px;pointer-events:none;transform:translate(-50%,calc(-100% - 14px));
+    box-shadow:0 22px 54px -22px rgba(0,0,0,.85)}
+  .gtooltip[hidden]{display:none}
+  .gtooltip .tname{display:block;font-size:1.06rem;font-weight:600;letter-spacing:-.01em;margin-bottom:5px}
+  .gtooltip .ttake{display:block;font-size:.9rem;color:var(--paper-dim);line-height:1.42}
+  .gtooltip .topen{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--amber);margin-top:9px}
+
+  /* ----------  LIST VIEW  ---------- */
+  .listview{position:absolute;inset:0;z-index:15;overflow-y:auto;padding:30px clamp(18px,5vw,56px) 60px;background:var(--ink)}
+  .listview[hidden]{display:none}
+  .listview-inner{max-width:1180px;margin:0 auto}
+  .listview h2{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+  .listview .lsub{color:var(--paper-dim);margin-bottom:26px}
+  .lawmap{display:flex;flex-wrap:wrap;gap:16px}
+  .lawcard{flex:1 1 300px;min-width:240px;max-width:380px;text-align:left;cursor:pointer;
+    background:rgba(17,20,26,.55);border:1px solid var(--line);border-top:2px solid var(--line);
+    border-radius:6px;padding:22px 22px 18px;display:flex;flex-direction:column;color:var(--paper);
+    font-family:var(--serif);transition:transform .25s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease}
+  .lawcard:hover{transform:translateY(-4px);border-color:rgba(217,162,74,.45);
+    background:rgba(20,24,31,.72);box-shadow:0 18px 44px -26px rgba(0,0,0,.85)}
+  .lawcard[data-c="Established"]{border-top-color:rgba(143,182,160,.5)}
+  .lawcard[data-c="Emerging"]{border-top-color:rgba(217,162,74,.6)}
+  .lawcard[data-c="Analogy"]{border-top-color:rgba(154,161,178,.5)}
+  .lawcard.hide{display:none}
+  .lawcard-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+  .lawcard-num{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--mute)}
+  .lawcard-name{font-size:1.34rem;font-weight:600;letter-spacing:-.01em;line-height:1.12}
+  .lawcard-dom{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:3px 0 14px}
+  .lawcard-take{font-size:1.04rem;line-height:1.46;color:var(--paper-dim);flex:1}
+  .lawcard-open{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-top:18px}
+  .lawcard:hover .lawcard-open{color:var(--amber)}
+
+  /* ----------  DETAIL DRAWER  ---------- */
+  .drawer{position:absolute;top:0;right:0;bottom:0;width:min(460px,94vw);z-index:25;
+    background:#0f1218;border-left:1px solid var(--line);overflow-y:auto;
+    transform:translateX(100%);transition:transform .42s cubic-bezier(.2,.7,.2,1);
+    box-shadow:-30px 0 80px -30px rgba(0,0,0,.8)}
+  .drawer.open{transform:none}
+  .drawer-x{position:sticky;float:right;top:14px;right:14px;margin:14px 14px 0;width:36px;height:36px;border-radius:50%;
+    background:rgba(233,227,214,.04);border:1px solid var(--line);color:var(--paper-dim);font-size:19px;
+    cursor:pointer;display:grid;place-items:center;transition:.15s;z-index:2}
+  .drawer-x:hover{border-color:var(--amber);color:var(--paper)}
+  .drawer-body{padding:30px 30px 40px}
+  .matchline{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 16px}
+  .matchline b{color:var(--amber);font-weight:400}
+  .sec-also{margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)}
+  .sec-also .k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);display:block;margin-bottom:11px}
+  .also-chip{font-size:.92rem;color:var(--paper-dim);border:1px solid var(--line);border-radius:999px;
+    padding:6px 13px;cursor:pointer;background:transparent;margin:0 7px 7px 0;transition:.15s}
+  .also-chip:hover{border-color:var(--amber);color:var(--paper)}
+  .ai-wrap{margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)}
+  .ai-out{margin-top:14px;border-left:2px solid var(--est);padding:4px 0 4px 15px;font-size:1rem;
+    color:var(--paper-dim);line-height:1.58;white-space:pre-wrap;display:none}
+  .ai-out.show{display:block}
+  .ai-out .h{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--est);display:block;margin-bottom:8px}
+  .ai-hint{margin-top:20px;font-size:.9rem;color:var(--mute);line-height:1.5;padding-top:16px;border-top:1px solid var(--line-soft)}
+  .ai-hint a{color:var(--amber);cursor:pointer;border-bottom:1px solid var(--line)}
+  /* guided journeys */
+  .btn-amber{background:var(--amber);color:#1a1206;font-weight:600;border:1px solid var(--amber)}
+  .btn-amber:hover{background:#e7b461}
+  .jstrip{background:rgba(217,162,74,.06);border:1px solid rgba(217,162,74,.22);border-radius:10px;padding:16px 16px 14px;margin-bottom:22px}
+  .jstrip-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+  .jtitle{font-size:1.04rem;font-weight:600;letter-spacing:-.01em}
+  .jexit{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:transparent;border:none;cursor:pointer}
+  .jexit:hover{color:var(--paper)}
+  .jprog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+  .jstep{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+  .jdots{display:flex;gap:5px}
+  .jdot{width:7px;height:7px;border-radius:50%;background:rgba(233,227,214,.18)}
+  .jdot.done{background:rgba(217,162,74,.5)}
+  .jdot.on{background:var(--amber);box-shadow:0 0 0 3px rgba(217,162,74,.18)}
+  .jbridge{font-size:1.03rem;color:var(--paper);line-height:1.5;margin-bottom:14px}
+  .jnav{display:flex;gap:10px}
+  .jnav .btn{flex:1;justify-content:center}
+  .jlist{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .jcard{text-align:left;background:rgba(17,20,26,.55);border:1px solid var(--line);border-radius:9px;padding:16px 18px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:4px}
+  .jcard:hover{border-color:var(--amber);background:rgba(20,24,31,.72);transform:translateY(-2px)}
+  .jcard-t{font-size:1.12rem;font-weight:600;letter-spacing:-.01em}
+  .jcard-b{font-size:.95rem;color:var(--paper-dim);line-height:1.45}
+  .jcard-n{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-top:4px}
+
+  /* ----------  SPECIMEN (shared in drawer)  ---------- */
+  .spec-top{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap;margin-bottom:4px}
+  .spec-num{font-family:var(--mono);font-size:11.5px;color:var(--mute);letter-spacing:.1em}
+  .spec-name{font-size:1.74rem;font-weight:600;letter-spacing:-.014em;line-height:1.08}
+  .spec-meta{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:13px 0 20px}
+  .tag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-dim);
+    border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+  .conf{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;border:1px solid var(--line)}
+  .conf::before{content:"";width:7px;height:7px;border-radius:50%}
+  .conf[data-c="Established"]{color:var(--est)} .conf[data-c="Established"]::before{background:var(--est)}
+  .conf[data-c="Emerging"]{color:var(--eme)}   .conf[data-c="Emerging"]::before{background:var(--eme)}
+  .conf[data-c="Analogy"]{color:var(--ana)}    .conf[data-c="Analogy"]::before{background:var(--ana)}
+  .oneline{font-size:1.16rem;color:var(--paper);font-style:italic;margin-bottom:22px;padding-left:15px;border-left:2px solid var(--amber)}
+  .field{margin-bottom:18px}
+  .field .k{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);display:block;margin-bottom:6px}
+  .field .v{font-size:1.01rem;color:var(--paper-dim);line-height:1.58}
+  .breaks{background:rgba(217,162,74,.055);border:1px solid rgba(217,162,74,.18);border-radius:3px;padding:15px 16px;margin-bottom:18px}
+  .breaks .k{color:var(--amber);display:block;margin-bottom:6px}
+  .moves{list-style:none;display:grid;gap:9px}
+  .moves li{position:relative;padding-left:23px;font-size:1.01rem;color:var(--paper);line-height:1.5}
+  .moves li::before{content:"";position:absolute;left:2px;top:.62em;width:9px;height:1.5px;background:var(--amber)}
+  .src{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:20px;padding-top:16px;border-top:1px solid var(--line-soft);line-height:1.5}
+  .btn{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:11px 18px;border-radius:7px;
+    cursor:pointer;border:1px solid transparent;transition:.18s;display:inline-flex;align-items:center;gap:8px}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--paper-dim)}
+  .btn-ghost:hover{border-color:var(--amber);color:var(--paper)}
+
+  /* ----------  TEACHINGS (the Tradition class)  ---------- */
+  .kindseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .kseg{flex:1;font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--paper-dim);
+    background:transparent;border:none;padding:8px 6px;cursor:pointer;transition:.15s;border-right:1px solid var(--line-soft)}
+  .kseg:last-child{border-right:none}
+  .kseg:hover{color:var(--paper);background:rgba(233,227,214,.04)}
+  .kseg.active{background:#cdb583;color:#1a1206;font-weight:600}
+  .tradlegend{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;
+    border-radius:7px;padding:7px 8px;margin-top:4px;cursor:pointer;color:var(--paper-dim);font-size:.92rem;transition:.14s;font-family:var(--serif)}
+  .tradlegend:hover{background:rgba(205,181,131,.08);color:var(--paper)}
+  .tradlegend .trad-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:transparent;border:1.6px solid #cdb583}
+  .tradlegend .ct{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--mute)}
+  .famlist.dim{opacity:.38;pointer-events:none;transition:.2s}
+  .conf[data-c="Tradition"]{color:#cdb583}
+  .conf[data-c="Tradition"]::before{background:transparent;border:1.5px solid #cdb583}
+  .lawcard[data-c="Tradition"]{border-top-color:rgba(205,181,131,.6)}
+  .teachcard{background:rgba(205,181,131,.05)}
+  .teachcard:hover{border-color:rgba(205,181,131,.5)}
+  .t-sub{font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:#cdb583;margin:5px 0 0}
+  .rhyme{background:rgba(205,181,131,.07);border:1px solid rgba(205,181,131,.24);border-radius:3px;padding:15px 16px;margin-bottom:18px}
+  .rhyme .k{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#d7c08e;display:block;margin-bottom:7px}
+  .rhyme .v{font-size:1.01rem;color:var(--paper-dim);line-height:1.58;display:block}
+  .rhyme-links{margin-top:13px;display:flex;flex-wrap:wrap}
+  .also-chip.law-chip{border-color:rgba(217,162,74,.4)}
+  .also-chip.teach-chip{border-color:rgba(205,181,131,.45)}
+  .also-chip.teach-chip:hover{border-color:#cdb583}
+  .tc-trad{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-left:3px}
+  .sec-sages .sages-note{font-size:.9rem;color:var(--mute);line-height:1.5;margin:0 0 12px}
+  .fourth{border:1px dashed rgba(205,181,131,.42);border-radius:8px;padding:18px 20px;margin-bottom:24px;background:rgba(205,181,131,.045)}
+  .fourth .t{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#cdb583;display:block;margin-bottom:9px}
+  .fourth p{font-size:.96rem;color:var(--paper-dim);line-height:1.56}
+  .fourth b{color:#d7c08e;font-weight:600}
+
+  /* ----------  OVERLAYS (about / settings)  ---------- */
+  body.modal-open{overflow:hidden}
+  .overlay[hidden]{display:none}
+  .overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:7vh 20px;overflow-y:auto}
+  .overlay-bg{position:fixed;inset:0;background:rgba(6,7,10,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .25s ease both}
+  .overlay-panel{position:relative;z-index:1;width:100%;max-width:660px;margin:auto 0;background:#0f1218;border:1px solid var(--line);
+    border-radius:12px;padding:38px 38px 32px;box-shadow:0 50px 130px -30px rgba(0,0,0,.92);animation:rise .36s cubic-bezier(.2,.7,.2,1) both}
+  .overlay-x{position:absolute;top:15px;right:15px;width:36px;height:36px;border-radius:50%;background:rgba(233,227,214,.04);
+    border:1px solid var(--line);color:var(--paper-dim);font-size:19px;cursor:pointer;display:grid;place-items:center;transition:.15s}
+  .overlay-x:hover{border-color:var(--amber);color:var(--paper)}
+  .overlay-panel .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);
+    display:inline-flex;align-items:center;gap:10px}
+  .overlay-panel .eyebrow::before{content:"";width:20px;height:1px;background:var(--amber)}
+  .overlay-panel h2{font-size:1.9rem;font-weight:600;letter-spacing:-.01em;margin:14px 0 18px;line-height:1.1}
+  .creed{display:grid;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:24px}
+  .creed > div{padding:20px 22px;border-bottom:1px solid var(--line)}
+  .creed > div:last-child{border-bottom:none}
+  .creed .n{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--amber)}
+  .creed h3{font-size:1.12rem;font-weight:600;margin:9px 0 6px}
+  .creed p{font-size:.96rem;color:var(--paper-dim);line-height:1.55}
+  .tax{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:6px 0 24px}
+  .tax div{border-top:2px solid;padding-top:12px}
+  .tax div:nth-child(1){border-color:var(--est)} .tax div:nth-child(2){border-color:var(--eme)} .tax div:nth-child(3){border-color:var(--ana)}
+  .tax .t{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+  .tax div:nth-child(1) .t{color:var(--est)} .tax div:nth-child(2) .t{color:var(--eme)} .tax div:nth-child(3) .t{color:var(--ana)}
+  .tax p{font-size:.9rem;color:var(--paper-dim);line-height:1.45}
+  .disc{font-size:.92rem;color:var(--mute);line-height:1.6;border-top:1px solid var(--line-soft);padding-top:18px}
+  @media(max-width:560px){.tax{grid-template-columns:1fr}}
+
+  /* settings form */
+  .setform label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:block;margin:14px 0 6px}
+  .setform input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:7px;padding:11px 13px;color:var(--paper);font-family:var(--mono);font-size:13px}
+  .setform input:focus{outline:none;border-color:var(--amber)}
+  .setform .row{display:flex;gap:12px}.setform .row > div{flex:1}
+  .setstatus{font-family:var(--mono);font-size:11px;color:var(--est);margin-top:12px;min-height:1em}
+  .setnote{font-size:.88rem;color:var(--mute);line-height:1.5;margin-bottom:6px}
+
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+  /* ----------  RESPONSIVE  ---------- */
+  @media(max-width:720px){
+    .appbar{flex-wrap:wrap;height:auto;padding:10px 14px;gap:10px}
+    .brand b{display:none}
+    .cmd{order:3;flex-basis:100%;max-width:none}
+    .appbar-right{order:2;margin-left:auto}
+    .rail{display:none}
+    .iconbtn span{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== APP BAR ===== -->
+  <header class="appbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11" stroke="#d9a24a" stroke-width="2"/><line x1="8" y1="13" x2="24" y2="13" stroke="#d9a24a" stroke-width="2"/><line x1="8" y1="19" x2="24" y2="19" stroke="#d9a24a" stroke-width="2"/></svg>
+      <b>Invariant</b>
+    </div>
+
+    <form class="cmd" id="cmd" autocomplete="off">
+      <div class="cmd-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" placeholder="Describe what you're stuck on..." aria-label="Describe your problem" />
+        <button type="submit" class="cmd-go">Find the law</button>
+      </div>
+      <div class="cmd-ex" id="cmdEx">
+        <span class="lbl">Try one of these</span>
+        <button type="button" class="ex" data-q="My team keeps missing deadlines and adding people hasn't helped">Team keeps missing deadlines</button>
+        <button type="button" class="ex" data-q="I can't get myself to start the thing I know I should do">I can't get started</button>
+        <button type="button" class="ex" data-q="I keep slipping back into old habits no matter what I try">I slip back into old habits</button>
+        <button type="button" class="ex" data-q="I'm burned out and rest doesn't seem to fix it anymore">Rest isn't fixing my burnout</button>
+        <button type="button" class="ex" data-q="We hit our metric but the product actually got worse">We hit the metric, product got worse</button>
+      </div>
+    </form>
+
+    <div class="appbar-right">
+      <div class="viewtoggle">
+        <button type="button" class="vt active" data-view="map">Map</button>
+        <button type="button" class="vt" data-view="list">List</button>
+      </div>
+      <button type="button" class="iconbtn" id="aboutBtn"><span>The method</span></button>
+      <button type="button" class="iconbtn" id="setBtn" aria-label="AI settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN WORKSPACE ===== -->
+  <div class="main" id="main">
+    <canvas id="galaxy"></canvas>
+
+    <div class="rail" id="rail">
+      <div>
+        <h4>Show</h4>
+        <div class="kindseg" id="kindSeg" role="group" aria-label="Show laws, teachings, or both">
+          <button type="button" class="kseg active" data-kind="both">Both</button>
+          <button type="button" class="kseg" data-kind="laws">Laws</button>
+          <button type="button" class="kseg" data-kind="teachings">Teachings</button>
+        </div>
+      </div>
+      <div>
+        <h4>The four families</h4>
+        <div class="famlist" id="famlist"></div>
+        <button type="button" class="tradlegend" data-kind="teachings"><span class="trad-dot"></span>Teachings &amp; traditions<span class="ct">14</span></button>
+      </div>
+      <div class="rail-actions">
+        <button type="button" class="rail-btn" id="journeyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><path d="M7.5 16.5C14 14 16 9 16 6.5"/></svg>Journeys</button>
+        <button type="button" class="rail-btn" id="fitBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>Fit</button>
+      </div>
+      <button type="button" class="rail-toggle active" id="clustersBtn"><span>Show clusters</span><span class="sw">on</span></button>
+    </div>
+
+    <div class="ghint">Drag to pan · pinch or buttons to zoom · hover a law · click to open · the selected law stays lit</div>
+    <div class="gcontrols">
+      <button type="button" class="gbtn" id="zoomOut" aria-label="Zoom out">−</button>
+      <button type="button" class="gbtn" id="zoomIn" aria-label="Zoom in">+</button>
+    </div>
+    <div class="gtooltip" id="gtip" hidden></div>
+
+    <!-- list view -->
+    <div class="listview" id="listView" hidden>
+      <div class="listview-inner">
+        <h2>The whole catalogue</h2>
+        <p class="lsub">Twenty-six laws across four families, plus fourteen teachings that rhyme with them. Each card leads with a line you can use on its own. Click any one for the mechanism, where it breaks or is misread, and the moves. Filter with Both / Laws / Teachings in the map rail.</p>
+        <div class="lawmap" id="libList"></div>
+      </div>
+    </div>
+
+    <!-- detail drawer -->
+    <aside class="drawer" id="drawer" aria-label="Law detail">
+      <button type="button" class="drawer-x" id="drawerX" aria-label="Close">&times;</button>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- ===== ABOUT OVERLAY ===== -->
+<div class="overlay" id="about" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-label="The method">
+    <button type="button" class="overlay-x" data-close aria-label="Close">&times;</button>
+    <span class="eyebrow">The method</span>
+    <h2>Mechanism, not mysticism.</h2>
+    <div class="creed">
+      <div><span class="n">01</span><h3>Real laws, named sources</h3><p>Only principles that genuinely transfer across domains, each cited to where it comes from. No law of attraction, no quantum manifestation, no raise-your-vibration. Borrowing a word from physics is not borrowing the physics.</p></div>
+      <div><span class="n">02</span><h3>We print where it breaks</h3><p>Every law has a boundary where the analogy stops being true, and we show it on every entry. A tool that never tells you when it is wrong is one you cannot trust.</p></div>
+      <div><span class="n">03</span><h3>Lenses, not verdicts</h3><p>A law is a way to look, not a sentence handed down. All models are wrong; some are useful. You test the lens against your own situation and keep what fits.</p></div>
+    </div>
+    <div class="tax">
+      <div><div class="t">Established</div><p>Mainstream science, or a literal shared mechanism. Lean on it.</p></div>
+      <div><div class="t">Emerging</div><p>Active, serious research, real but unsettled. A lens, not a forecast.</p></div>
+      <div><div class="t">Analogy</div><p>A faithful metaphor, not a shared mechanism. Do not push the math.</p></div>
+    </div>
+    <div class="fourth">
+      <span class="t">Tradition — a fourth kind of knowing</span>
+      <p>The three labels above grade <i>science</i>: how settled the mechanism is. Teachings are not on that axis. A teaching is durable, widely attested wisdom from a named source. It is not falsifiable and does not pretend to be, so it earns one honest label, <b>Tradition</b>, and a different boundary line: not "where the science breaks" but "where this teaching is misread or mistranslated." A teaching appears here only when it structurally rhymes with a law already on the map. The same invariant, found twice: once by measuring a system, once by watching people for three thousand years. That overlap is the whole point, and you can hide teachings entirely with the Both / Laws / Teachings switch.</p>
+    </div>
+    <p class="disc">Invariant is a tool for thinking, not therapy or medical advice. The matching runs on your device against a curated, cited catalog. If you are in real distress, talk to a person, not a website.</p>
+  </div>
+</div>
+
+<!-- ===== SETTINGS OVERLAY (BYOK) ===== -->
+<div class="overlay" id="settings" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-label="AI settings" style="max-width:540px">
+    <button type="button" class="overlay-x" data-close aria-label="Close">&times;</button>
+    <span class="eyebrow">Connect AI</span>
+    <h2>Point it at your proxy.</h2>
+    <p class="setnote">The matching and the whole map work with no AI. AI search and the written-for-your-words reframes are already connected through the project's Cloudflare Worker proxy (it holds the Azure key server-side, never in this page). To point at your own proxy instead, paste its URL here. Stored in this browser only.</p>
+    <div class="setform">
+      <label>AI proxy URL</label>
+      <input id="aiUrl" placeholder="https://invariant-ai.your-name.workers.dev" />
+      <div style="margin-top:16px"><button type="button" class="btn btn-ghost" id="aiSave">Save</button></div>
+      <div class="setstatus" id="aiStatus"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JOURNEYS OVERLAY ===== -->
+<div class="overlay" id="journeys" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-label="Guided paths">
+    <button type="button" class="overlay-x" data-close aria-label="Close">&times;</button>
+    <span class="eyebrow">Guided paths</span>
+    <h2>Walk the map.</h2>
+    <p class="setnote">Each path threads a handful of laws into one idea and moves the map step by step, with a line on why each law follows the last. Pick a path to begin.</p>
+    <div class="jlist" id="jlist"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const LAWS = [
+  {id:"entropy",num:1,name:"The Second Law",domain:"Thermodynamics",conf:"Established",
+    oneline:"Order is not free. Anything you stop feeding falls apart.",
+    mechanism:"In a closed system, disorder only increases. Living things and teams get around this by spending energy to push their own disorder somewhere else (Schrodinger's negative entropy, then Prigogine's Nobel work on dissipative structures). The order is real, but it runs on a constant supply of effort.",
+    inlife:"A codebase, a marriage, your fitness, a team's trust. None of them hold their shape on their own. Take away the maintenance and they drift toward mess, not because anything went wrong, but because that is the default state.",
+    breaks:"A messy desk is not literally thermodynamics; moving objects barely changes entropy, so do not push the math too far. And the law only forbids order in a closed system. You are open, so 'everything declines' is false. You can build order for as long as you keep paying for it.",
+    moves:["Put maintenance on the calendar as a fixed cost, not an afterthought.","When something you built drifts, read it as missing energy input, not personal failure.","Decide what you are willing to keep feeding, and let the rest go on purpose."],
+    source:"Schrodinger, What is Life? (1944); Prigogine, Nobel Lecture (1977).",
+    match:["fall apart","falling apart","decay","mess","messy","disorder","neglect","drift","drifting","maintain","maintenance","upkeep","rot","deteriorate","keep up","everything breaks","relationship drift","clutter","let go of itself","stop caring"]},
+  {id:"activation",num:2,name:"Activation Energy",domain:"Chemistry",conf:"Analogy",
+    oneline:"Starting costs more than continuing. The hump is the whole problem.",
+    mechanism:"A reaction needs a minimum jolt of energy to clear a barrier before it runs downhill on its own (Arrhenius). A catalyst lowers that barrier without being used up in the process.",
+    inlife:"The gap between not working and working feels enormous, and the gap between working and still working feels small. That asymmetry is why the first five minutes are the hardest part of almost anything.",
+    breaks:"This is a shape, not a mechanism. There are no kilojoules in your reluctance. It tells you that starting is hard; it does not tell you why you are avoiding it. Fear, ambiguity, and tiredness all wear the same disguise.",
+    moves:["Shrink the first step until it is almost too small to refuse: open the file, write one line.","Add a catalyst: a deadline, a person waiting, a timer running.","Lower the barrier the night before by stripping every bit of friction out of the start."],
+    source:"Arrhenius equation; applied in Fogg, Tiny Habits and Clear, Atomic Habits.",
+    match:["start","starting","cant start","cannot start","get started","get myself to start","procrastinat","put off","putting off","get going","begin","beginning","first step","avoid starting","too hard to start","keep delaying","cant begin"]},
+  {id:"homeostasis",num:3,name:"Homeostasis",domain:"Control theory",conf:"Established",
+    oneline:"Systems defend a set point. Push them and they push back.",
+    mechanism:"A regulator senses the gap between the current state and a target, then acts to shrink it (Wiener's cybernetics; the body's control of temperature and glucose). This negative feedback is what makes systems stable, and stubborn.",
+    inlife:"Diets snap back. Reorganised teams drift to their old shape. A friend you nudged returns to their pattern. The pushback is not defiance. It is the loop doing its job.",
+    breaks:"Set points can move; that is allostasis, so 'people never change' is wrong. And some systems have no stabiliser at all and run away instead (see Feedback Loops). Do not assume every system is self-correcting.",
+    moves:["Change in steps small enough that the loop does not fight you.","Aim to move the set point, not to win a single tug of war against it.","Expect the rebound, and plan the follow-through before you start."],
+    source:"Wiener, Cybernetics (1948); Cannon, The Wisdom of the Body (1932).",
+    match:["snap back","revert","reverting","back to old","old habits","old pattern","slip","slipping","slip back","pushback","push back","resist","resistance","set point","rebound","wont change","will not change","same weight","plateau weight","team reverts","status quo","same pattern","keeps coming back"]},
+  {id:"feedback",num:4,name:"Feedback Loops",domain:"Systems",conf:"Established",
+    oneline:"Some loops amplify. Small things become big, fast, in both directions.",
+    mechanism:"When a system's output feeds back to increase its own input, change compounds instead of settling: contractions in childbirth, a microphone's squeal, a bank run. The same structure drives a burnout spiral and a virtuous flywheel.",
+    inlife:"Tired, so you skip the gym, so you sleep worse, so you are more tired. Or: one win buys confidence, which earns the next win. The trap and the flywheel are the same machine pointed in opposite directions.",
+    breaks:"Nothing amplifies forever; a ceiling always shows up (see the carrying-capacity idea). And spotting the loop does not hand you the lever. You still have to find the one link you can actually cut.",
+    moves:["For a problem that keeps accelerating, find the loop and break a single link in it.","For a good loop, guard the weakest link so it cannot stall.","Act early. Loops are cheap to stop at the start and brutal at the end."],
+    source:"Wiener, Cybernetics (1948); standard system dynamics.",
+    match:["spiral","spiraling","spiralling","snowball","vicious cycle","vicious circle","downward","getting worse fast","accelerat","out of control","one thing leads to another","compounding","flywheel","momentum","everything piling up","makes it worse"]},
+  {id:"slowing",num:5,name:"Critical Slowing Down",domain:"Complexity",conf:"Emerging",
+    oneline:"Before a system tips, it recovers from small knocks more and more slowly.",
+    mechanism:"Near a tipping point, a system's pull back toward normal weakens, so disturbances linger and wobble more (rising variance and autocorrelation). Ecologists use these early-warning signals to anticipate collapses (Scheffer, Nature 2009).",
+    inlife:"A mood, a relationship, a team can hold steady for a long time and then flip. The early sign is not the size of the bad days. It is how long it takes to bounce back from them.",
+    breaks:"Be honest here. Predicting one person's tip is weak: the best study of antidepressant relapse caught only about a third of cases, with false alarms. Read slow recovery as a reason to check in, not a forecast you can bank on.",
+    moves:["Track how fast you or your team bounce back, not just how bad the dips are.","When recovery is dragging, cut the load before the tip, not after.","Build slack near any threshold so a normal knock cannot push you over."],
+    source:"Scheffer et al., Nature (2009); van de Leemput et al., PNAS (2014); Smit et al., Clinical Psychological Science (2025).",
+    match:["about to break","on the edge","breaking point","collapse","tipping","tipping point","warning sign","came out of nowhere","close to quitting","relationship ending","about to quit","breakdown","recover slowly","slower to recover","barely holding"]},
+  {id:"allostatic",num:6,name:"Allostatic Load",domain:"Neuroscience",conf:"Emerging",
+    oneline:"The cost of constantly adapting adds up. That bill is burnout.",
+    mechanism:"The brain spends energy predicting and meeting the body's demands ahead of time (allostasis, stability through change). Run that adaptation machinery non-stop and the wear accumulates as allostatic load (McEwen; Barrett).",
+    inlife:"When rest stops fixing your tiredness, the cause is usually not one bad night. It is months of small, constant adjustments draining a budget that never gets refilled. Depression has been reframed this way, as a body running a chronic energy deficit.",
+    breaks:"Not all fatigue is allostatic, and the precise model is still being worked out. This points you at chronic stress, not acute. A hard week is fine; a hard year is the risk.",
+    moves:["Hunt for the chronic, always-on stressors, not the dramatic one-offs.","Treat recovery as budget repair, not laziness.","Cut the number of things you are adapting to at the same time."],
+    source:"McEwen on allostatic load; Barrett et al., Annual Review of Clinical Psychology (2021).",
+    match:["burnout","burned out","burnt out","exhausted","exhaustion","drained","tired all the time","no energy","low energy","rest doesnt","rest isnt","rest not working","cant recover","cannot recover","chronic stress","always on","overwhelmed","depleted","depression","running on empty"]},
+  {id:"compounding",num:7,name:"Compounding",domain:"Mathematics",conf:"Established",
+    oneline:"Small, steady, protected inputs beat big bursts. The trick is not interrupting them.",
+    mechanism:"When growth is proportional to what you already have, the total curves upward instead of adding in a straight line. Exact for money, a fair approximation for skill and trust.",
+    inlife:"The reason progress feels invisible and then sudden is that the early part of an exponential looks flat. Most people quit in the flat part, just before the curve bends.",
+    breaks:"Compounding needs retention. Skills and relationships have a half-life, so a missed stretch is not neutral; it decays. And in messy domains the curve is bumpy, not the clean line on the poster.",
+    moves:["Automate the small input so it does not depend on mood.","Protect the time horizon. The fastest way to kill compounding is to keep restarting.","Maintain what compounds, or the decay quietly eats the gains."],
+    source:"Standard exponential growth; popularised in Clear, Atomic Habits.",
+    match:["slow progress","no progress","impatient","impatience","not seeing results","takes too long","why bother","give up too early","consistency","small steps","habit","saving","invest","long term","not worth it yet","feels pointless"]},
+  {id:"regression",num:8,name:"Regression to the Mean",domain:"Statistics",conf:"Established",
+    oneline:"Extreme results are part luck. The next one drifts back toward average on its own.",
+    mechanism:"When an outcome mixes skill and chance, an extreme reading usually rode a chance spike that will not repeat, so the next reading lands closer to the average. No cause required.",
+    inlife:"Your best quarter, your worst week, the new hire's dazzling first month. Many of these normalise by themselves, and we reliably invent a story about why.",
+    breaks:"It only bites where luck is in the mix; pure-skill results do not regress. The classic trap: a pilot is screamed at after a bad run, improves on the next one (regression), and the instructor 'learns' that criticism works.",
+    moves:["Before you credit your fix for a bounce-back, ask whether it would have happened anyway.","Wait for more data points before drawing a line through an extreme one.","Expect highs and lows to settle. Do not over-steer on either."],
+    source:"Galton; Kahneman, Thinking, Fast and Slow, ch. 17.",
+    match:["lucky","luck","streak","slump","fluke","one off","best ever","worst ever","over react","overreact","did my change work","jinx","random","variance","too good to be true","bounced back","why did it improve"]},
+  {id:"goodhart",num:9,name:"Goodhart's Law",domain:"Economics",conf:"Established",
+    oneline:"When a measure becomes a target, it stops being a good measure.",
+    mechanism:"Optimise hard for a proxy and people close the gap by gaming the proxy, not by serving the real goal. The number climbs while the thing you actually cared about rots underneath it.",
+    inlife:"Teaching to the test. Support agents closing tickets fast and helping no one. A team that hits the metric and ships a worse product. The metric was honest right up until you made it the prize.",
+    breaks:"Not every target corrupts; some proxies are robust. The failure lives in the gap between the measure and what you truly want, not in the act of measuring itself.",
+    moves:["Measure two or three things that pull against each other, never just one.","Watch the gap between the number and the intent behind it.","Retire or rotate a metric before it gets fully gamed."],
+    source:"Goodhart (1975); Strathern's formulation (1997).",
+    match:["metric","metrics","kpi","kpis","okr","target","the number","gaming","game the","gamed","incentive","measure","vanity metric","teaching to the test","hit the goal but","hit our metric","product got worse","optimising the wrong"]},
+  {id:"localoptima",num:10,name:"Local Optima",domain:"Computer science",conf:"Analogy",
+    oneline:"You can be stuck on a small peak. The only way up is first down.",
+    mechanism:"A system that only ever takes the next uphill step gets trapped on the nearest summit, unable to reach a higher one across the valley, because reaching it means getting worse before getting better.",
+    inlife:"A fine job that blocks a great one. A decent routine that crowds out a better one. The thing keeping you stuck is often that it is genuinely good enough.",
+    breaks:"Going downhill does not guarantee a higher peak is nearby; sometimes the local summit is the right place to stay. The model flags the trap. It does not promise a better peak exists.",
+    moves:["Accept a deliberate dip to explore, with a time box on it.","Try a real restart: a change of context, not a tweak.","Widen the search before you optimise. Optimising too early is how you get stuck."],
+    source:"Hill-climbing and local optima in search and optimisation.",
+    match:["stuck","plateau","good enough","comfortable","afraid to change","decent but","fine but not","trapped","rut","settle","should i leave","is there better","local max","safe but boring","comfortable trap"]},
+  {id:"antifragile",num:11,name:"Antifragility",domain:"Risk",conf:"Analogy",
+    oneline:"A few things get stronger from stress. Most just break. Know which is which.",
+    mechanism:"Taleb's term for a convex payoff: small doses of disorder help more than they hurt, so volatility becomes a net gain. Muscles, immune systems, and option holders all work this way.",
+    inlife:"Some careers and portfolios feed on chaos: cheap downside, open-ended upside. Others look stable and shatter at the first real shock. The label tells you how to bet, not how to feel.",
+    breaks:"Most things are not antifragile; they are fragile, or at best robust. The pop version stretches the word to cover anything that survives, which makes it unfalsifiable. Keep it to capped-downside, open-upside bets.",
+    moves:["Structure choices as a barbell: mostly safe, a slice of high-upside risk.","Add small, recoverable stressors that strengthen you: hard training, real feedback.","Prefer reversible bets where the worst case is cheap and the best case is large."],
+    source:"Taleb, Antifragile (2012).",
+    match:["risk","risky","volatile","volatility","uncertainty","uncertain","fragile","robust","hedge","optionality","big bet","downside","upside","chaos","gamble","exposure","what if it fails","scared to take the risk"]},
+  {id:"constraints",num:12,name:"Law of the Minimum",domain:"Operations",conf:"Established",
+    oneline:"Growth is capped by the scarcest input, not the total. Fix the bottleneck.",
+    mechanism:"A plant's growth is limited by whatever nutrient is in shortest supply, however abundant the rest are (Liebig). Goldratt turned this into the Theory of Constraints: a single bottleneck sets the throughput of the whole system.",
+    inlife:"You add more effort, more tools, more people, and nothing moves, because none of those was the thing actually holding you back. Work poured anywhere but the constraint is wasted.",
+    breaks:"Constraints move. Relieve one and another binds, so this is a loop, not a one-time fix. Some systems have more than one binding constraint at the same time.",
+    moves:["Find the single thing actually limiting throughput before you add anything.","Pour effort at the constraint, and starve the busywork around it.","Re-check the constraint after you relieve it. It will have moved."],
+    source:"Liebig's law of the minimum; Goldratt, The Goal (1984).",
+    match:["bottleneck","constraint","holding back","holding me back","limiting","throughput","weakest link","working harder","more effort","added people","adding people","more people didnt","nothing moves","blocked","slow process","capacity","keeps missing deadlines","always behind","deadlines","missing deadlines","cant keep up with demand"]},
+  {id:"hysteresis",num:13,name:"Hysteresis",domain:"Physics",conf:"Analogy",
+    oneline:"Where you end up depends on where you have been. Undoing takes more than the dose that caused it.",
+    mechanism:"In magnets and many systems, the current state depends on history, not just present conditions, so the path in and the path out are different. To reverse a change you often have to over-correct.",
+    inlife:"A reputation, a depressive rut, a broken team norm. Removing the original cause does not snap things back, because the system has settled into a new groove that now holds itself in place.",
+    breaks:"It is not permanent; many systems do reset cleanly. And 'path dependence' gets stretched to label any history at all. Reserve it for cases where the state genuinely sticks after the cause is gone.",
+    moves:["To escape a stuck state, over-correct. A proportionate nudge will not do it.","Change the context and the history, not just the current input.","Expect lag. Fixing the cause and seeing the effect are often weeks apart."],
+    source:"Hysteresis in physics; path dependence in economics and the network theory of psychopathology.",
+    match:["cant recover","cannot bounce back","reputation","still bad","wont go back","will not go back","stuck pattern","groove","damage is done","hard to undo","lag","sticky","feels permanent","cant shake it","keeps haunting"]},
+  {id:"priors",num:14,name:"Predictive Processing",domain:"Neuroscience",conf:"Emerging",
+    oneline:"You largely see what you predict. Strong expectations override weak evidence.",
+    mechanism:"The brain runs a model of the world and mostly checks predictions against the senses, passing up only the errors. What you perceive is your best guess corrected by reality, not reality raw (Friston; Clark).",
+    inlife:"Two people sit in the same meeting and remember different rooms. A strong prior ('he is dismissive', 'I always fail this') quietly filters what you even notice, then collects evidence for itself.",
+    breaks:"The details are still contested, and there is a woo cliff right next door. Priors bias what you perceive; they do not manifest events. 'You create your reality' is the overreach. You shade reality. You do not summon it.",
+    moves:["Name your prior out loud before you judge a situation.","Go looking for the evidence that would prove you wrong, specifically.","Slow down on the data that matters. Attention is how you weight it."],
+    source:"Friston's free energy principle; Clark, Whatever Next? (2013).",
+    match:["bias","biased","assumption","i assume","expectation","see it differently","misread","first impression","defensive","perception","they always","i always","prejudge","mindset","reading too much into","convinced that"]},
+  {id:"helplessness",num:15,name:"Learned Helplessness, corrected",domain:"Psychology",conf:"Established",
+    oneline:"Giving up is the default under long stress. What you actually learn is control.",
+    mechanism:"For fifty years the story was that animals learn helplessness from uncontrollable shock. In 2016 the original authors reversed it: passivity is the built-in response to prolonged stress, and what the brain learns is to detect control and switch the passivity off (Maier and Seligman).",
+    inlife:"When 'there is no point trying' settles over a job or a season of life, it is often the default doing its work in the absence of any felt control, not an accurate reading of your real options.",
+    breaks:"Extending this to clinical depression is a model, not a proven mechanism, and it is not a 'just try harder' slogan. The lever is detecting genuine control, not faking optimism.",
+    moves:["Find one variable you genuinely control and act on it, however small.","Re-detect control on purpose. Agency is the skill that switches the default off.","Cut the uncontrollable stressors that are quietly training the helplessness."],
+    source:"Maier and Seligman, Psychological Review (2016).",
+    match:["helpless","no point","whats the point","powerless","giving up","give up","cant do anything","nothing works","nothing i do","demotivated","no control","stuck in life","resigned","defeated","why try","feel powerless"]},
+  {id:"first_law",num:16,name:"Conservation of Energy",domain:"Thermodynamics",conf:"Established",
+    oneline:"Energy is never created, only moved. Your time and attention work the same way: a budget, not a tap.",
+    mechanism:"Energy is neither created nor destroyed, only converted from one form to another (the first law of thermodynamics). In the body this is literal: the calories you eat become motion and heat, every joule accounted for.",
+    inlife:"Attention, time, and willpower do not refill on demand. They get reallocated. A yes to one thing is a no to another, whether or not you said the no out loud.",
+    breaks:"Attention is not literally conserved like joules; rest and meaning can restore it, and Freud's old idea of a fixed 'psychic energy' was discredited precisely because it is not measurable or conserved. Use this as a budgeting lens, not a law of the mind.",
+    moves:["Treat a new commitment as a transfer, and name what it is taken from.","Audit where your energy actually goes before trying to add more output.","Spend it on the few things that convert into real value, instead of leaking it as heat."],
+    source:"First law of thermodynamics; metabolism as its literal case.",
+    match:["spread too thin","no time","no bandwidth","cant do it all","trade off","tradeoff","yes to everything","overcommitted","where does my time go","budget","finite energy","stretched"]},
+  {id:"third_law",num:17,name:"The Unreachable Zero",domain:"Thermodynamics",conf:"Analogy",
+    oneline:"Perfect order is a place you approach forever and never reach. The last stretch costs the most.",
+    mechanism:"As a system approaches absolute zero its disorder approaches a floor, but you cannot get there in any finite number of steps (the third law of thermodynamics), and each step closer costs disproportionately more than the last.",
+    inlife:"Perfectionism runs on the same shape. The last ten percent of polish costs more than the first ninety, and a flawless result is an asymptote you can spend yourself chasing.",
+    breaks:"Be honest: there is no real third law of human life. This is a borrowed picture, not a mechanism. It is a useful way to think about diminishing returns and perfectionism, and that is all it is. Do not dress it up as physics.",
+    moves:["Decide in advance what 'good enough' looks like, and stop there.","Spend the expensive last effort only where the last ten percent truly matters.","Treat perfect as a direction, not a destination you can arrive at."],
+    source:"Third law of thermodynamics (Nernst); used here as an explicit analogy, not a law of behaviour.",
+    match:["perfectionism","perfectionist","never good enough","last ten percent","polishing forever","diminishing returns","cant finish","over polishing","chasing perfect","good enough"]},
+  {id:"inertia",num:18,name:"Inertia",domain:"Mechanics",conf:"Analogy",
+    oneline:"Whatever you are doing now, you keep doing, until something pushes hard enough to change it.",
+    mechanism:"A body at rest stays at rest, and a body in motion stays in motion in a straight line, unless a net external force acts on it (Newton's first law). No force, no change of state.",
+    inlife:"Habits, routines, and running projects coast on inertia. The hard part is never the motion, it is the change of motion: starting, stopping, or turning. That always takes a push.",
+    breaks:"People are not frictionless masses; internal states like mood, meaning, and fear act like forces too, so the push does not have to come from outside. It is a faithful picture of momentum, not a literal law of behaviour.",
+    moves:["To start something, engineer one real push, then let inertia carry it.","To stop a bad pattern, remove the force that keeps it moving instead of fighting it head on.","Respect momentum. Changing direction costs far more than holding it."],
+    source:"Newton's first law of motion.",
+    match:["autopilot","coasting","cant stop","keep doing","going through the motions","cant change direction","momentum","same routine","hard to turn","stuck in motion"]},
+  {id:"newton2",num:19,name:"Force and Mass",domain:"Mechanics",conf:"Analogy",
+    oneline:"The bigger the thing, the more force it takes to move it. Small teams turn; institutions lumber.",
+    mechanism:"Acceleration equals force divided by mass (Newton's second law). The same push moves a light object quickly and a heavy one barely. To change a heavy thing fast you need proportionally more force.",
+    inlife:"A two-person team pivots in a day. A ten-thousand-person org takes a year and a reorg. The resistance you feel to change is often just mass, not malice.",
+    breaks:"Organisations are not rigid bodies; the right small force at a leverage point can move a big mass (see the Law of the Minimum). Mass is a useful intuition for resistance, not a measurable quantity here.",
+    moves:["Match the force to the mass. Do not expect a memo to turn a company.","For a heavy target, either apply sustained force or shrink the mass first.","With little force, find the lever. Do not just push harder on the whole thing."],
+    source:"Newton's second law of motion.",
+    match:["big org","bureaucracy","slow to change","too big","hard to move","institution","whole company","change is slow","heavy","large team","cant move the org"]},
+  {id:"newton3",num:20,name:"Action and Reaction",domain:"Mechanics",conf:"Analogy",
+    oneline:"Every push provokes a push back. Press too hard and the system presses back just as hard.",
+    mechanism:"For every action there is an equal and opposite reaction (Newton's third law). Forces come in pairs; you cannot push on something without it pushing back on you.",
+    inlife:"Crack down and people route around you. Over-correct a market and it whipsaws. Demand, and you get resistance. The reaction is not personal, it is structural, and it scales with your force.",
+    breaks:"Human reactions are not exactly equal or instant; they can be delayed, displaced, or absorbed, unlike the clean physics. Treat it as a reminder that force invites counter-force, not a precise law.",
+    moves:["Expect a reaction in proportion to your push, and plan for it before you act.","When you hit hard resistance, try less force from a different angle, not more.","To get no reaction, change the system rather than shoving it."],
+    source:"Newton's third law of motion.",
+    match:["backlash","over correct","overcorrect","they fight back","cracked down","whiplash","unintended consequence","forced it","met with resistance","pushback when i push"]},
+  {id:"selection",num:21,name:"Natural Selection",domain:"Biology",conf:"Established",
+    oneline:"You do not need to be right. You need to try many things and kill the losers fast.",
+    mechanism:"Variation, selection, and inheritance: when many variants compete under a pressure and the survivors pass on what worked, the population adapts with no designer. Any system with those three ingredients evolves.",
+    inlife:"Good products, careers, and ideas usually come from many small bets with the failures cut quickly, not from one perfect plan. The selection does the design for you.",
+    breaks:"It only works where you have real variation, a real selection pressure, and faithful retention of what worked. Miss one and you are just telling survivorship stories after the fact. And 'survival of the fittest' never meant the strong deserve to win; that is social Darwinism, a discredited misuse.",
+    moves:["Run several cheap variants instead of betting everything on one.","Set the selection pressure honestly in advance, then cut the losers without sentiment.","Keep and compound what survives. Variation without retention learns nothing."],
+    source:"Darwin; universal Darwinism (Dawkins). Not social Darwinism.",
+    match:["which idea","too many options","one big bet","experiment","try things","what works","prototype","kill projects","portfolio of bets","pick a winner","test ideas","cant decide which"]},
+  {id:"carrying",num:22,name:"Carrying Capacity",domain:"Biology",conf:"Established",
+    oneline:"Nothing grows forever. Every system has a ceiling, and growth slows as you near it.",
+    mechanism:"A population grows fast when resources are abundant, then slows and plateaus as it nears the maximum the environment can sustain (the logistic S-curve). The brake is built in.",
+    inlife:"A market, a product, a team, your own bandwidth: each has a ceiling. Growth that looks exponential is usually the early part of an S-curve that will bend. Planning a straight line up sets you up to be surprised.",
+    breaks:"Ceilings can move; innovation or new resources raise the capacity, so the plateau is not always fixed. But assuming infinite growth is the more common and more expensive mistake.",
+    moves:["Model growth as an S-curve, and plan for the bend before it arrives.","As you near a ceiling, stop pushing volume and either raise the ceiling or move.","Do not staff or spend as if the steep early part lasts forever."],
+    source:"Logistic growth; carrying capacity in ecology.",
+    match:["growth slowing","plateau","cant grow more","saturated","market is full","hit a ceiling","scaling problem","diminishing growth","tapped out","maxed out","stopped growing"]},
+  {id:"emergence",num:23,name:"Emergence",domain:"Complexity",conf:"Established",
+    oneline:"The whole does things the parts cannot. You shape culture by the rules, not by ordering the result.",
+    mechanism:"System-level patterns arise from many local interactions and are not present in, or predictable from, any single part: consciousness from neurons, a price from traders, a flock from birds following simple rules.",
+    inlife:"Culture, morale, traffic, and team dynamics are emergent. You cannot install them by decree. You change the local rules (incentives, defaults, who talks to whom) and the pattern reorganises itself.",
+    breaks:"Emergence is real but not magic; 'it just emerges' can become an excuse to stop looking for the local rules that actually drive it. The leverage is always in those rules.",
+    moves:["To change an emergent pattern, change the local interactions, not the slogan.","Stop trying to mandate culture. Set the incentives and defaults that produce it.","Find the simple rules underneath a complex behaviour before you intervene."],
+    source:"Emergence in complexity science.",
+    match:["culture","team dynamics","morale","cant control it","top down","mandate","change the culture","group behaviour","whole is different","systemic","wont take hold"]},
+  {id:"network",num:24,name:"Network Effects",domain:"Systems",conf:"Established",
+    oneline:"Some things get more valuable the more people use them. Connections, not users, are the prize.",
+    mechanism:"A network's value rises with the number of possible connections, which grows much faster than the number of members (Metcalfe's rough n-squared). Each new node adds value to all the existing ones.",
+    inlife:"Marketplaces, languages, tools, and social products win on this. The hundredth user makes the product better for the first ninety-nine, which is why early growth is slow and then suddenly not.",
+    breaks:"The exact exponent is contested; not all connections are equal, so n-squared overstates it. And networks can tip the other way, shedding value as people leave. The direction is solid, the precise math is not.",
+    moves:["Prioritise features that add connections and interactions, not just sign-ups.","Past a critical mass the network sells itself; before it, you have to subsidise density.","Guard against the reverse: an emptying network loses value just as fast."],
+    source:"Metcalfe's law; Briscoe-Odlyzko critique; Zhang et al. (2015).",
+    match:["marketplace","two sided","more users","network","viral","chicken and egg","cold start","platform","critical mass","community growth","liquidity","empty product"]},
+  {id:"powerlaw",num:25,name:"Power Laws",domain:"Statistics",conf:"Established",
+    oneline:"A vital few inputs drive most of the output. Find them before you optimise anything.",
+    mechanism:"In many systems a small fraction of causes produces most of the effect, following a power-law distribution rather than an even one (the 80-20 rule is the folk version). The biggest contributors dwarf the rest.",
+    inlife:"A few customers, features, or habits carry most of the value; a few risks carry most of the danger. Spreading effort evenly across everything wastes most of it on the trivial many.",
+    breaks:"Not everything is a power law; lognormal or even distributions fit plenty of data just as well, and the split is rarely exactly 80-20. Check that a distribution is actually skewed before you bet on the vital few.",
+    moves:["Find the few inputs that drive most of the result, and pour effort there.","Cut or automate the trivial many instead of perfecting them.","Test that a distribution really is skewed before applying 80-20 to it."],
+    source:"Pareto; power laws (Clauset, Shalizi, Newman 2009, on the overclaiming).",
+    match:["80 20","pareto","spread thin","prioritise","priorities","what matters most","vital few","too many priorities","where to focus","biggest impact","everything feels important"]},
+  {id:"lindy",num:26,name:"The Lindy Effect",domain:"Risk",conf:"Analogy",
+    oneline:"For ideas and tools, the longer something has survived, the longer it is likely to last.",
+    mechanism:"For non-perishable things, life expectancy grows with age. A book in print for fifty years will probably outlast one published last year. Survival itself is evidence of robustness (Taleb).",
+    inlife:"When choosing what to learn, build on, or trust, the old and still-used beats the new and shiny more often than it looks. Time is a filter that has already done your testing for you.",
+    breaks:"It only holds for non-perishable things like ideas, technologies, and formats, not people or perishables, where age means the opposite. And it is a base rate, not a guarantee; genuinely new things do sometimes last.",
+    moves:["Prefer tools and ideas that have already survived a long time, all else equal.","Treat hot, brand-new things as unproven until they have aged.","Use age as a cheap robustness filter, not a ban on anything new."],
+    source:"Taleb, Antifragile (2012); the Lindy effect.",
+    match:["new tech","hype","shiny","should i adopt","trend","fad","bet on new","is it proven","stick with old","timeless","what lasts","framework churn"]}
+];
+
+const TAKEAWAYS = {
+  entropy:"Your fitness, your marriage, your codebase. None of them are failing. They have just stopped being fed.",
+  activation:"The first five minutes are a separate task from the work, and they are the only one that is actually hard.",
+  homeostasis:"When people snap back to their old shape, that is not weakness. It is the system working exactly as built.",
+  feedback:"Burnout and momentum are the same machine. One is just running in reverse.",
+  slowing:"Things do not break at their worst moment. They break a while after they quietly stop bouncing back.",
+  allostatic:"When rest stops working, it was never one bad night. It is a year of small adjustments you forgot to bill yourself for.",
+  compounding:"Almost everyone quits in the flat part of the curve, a little before it starts to bend.",
+  regression:"The manager who yells after a bad quarter and sees improvement has learned nothing but statistics.",
+  goodhart:"The number went up while the thing you cared about rotted underneath it. That is not a glitch. That is the law.",
+  localoptima:"What keeps you stuck is rarely that it is bad. It is that it is good enough.",
+  antifragile:"A few things grow stronger when you shake them. Most just break. Mixing the two up is how people get hurt.",
+  constraints:"You added more people and nothing moved, because none of them was the thing actually in the way.",
+  hysteresis:"Removing the cause does not undo the damage. The system has already learned a new shape and is holding it.",
+  priors:"Two people leave the same meeting remembering different rooms. Their expectations chose what they each saw.",
+  helplessness:"Giving up is the factory setting under long stress. Hope is the part you have to learn.",
+  first_law:"Time and attention are conserved, not created. Every yes is a no you did not say out loud.",
+  third_law:"The last ten percent of polish costs more than the first ninety. Perfect is a direction, not a place.",
+  inertia:"You will keep doing exactly what you are doing now until something pushes hard enough to change it.",
+  newton2:"A two-person team turns in a day; a ten-thousand-person org takes a year. That is mass, not malice.",
+  newton3:"Every push provokes a push back. Crack down and people route around you, in proportion to the force.",
+  selection:"You do not have to be right. You have to run many cheap bets and kill the losers without sentiment.",
+  carrying:"What looks exponential is usually the early part of an S-curve that is about to bend.",
+  emergence:"You cannot order a culture into existence. You change the local rules and the pattern reorganises itself.",
+  network:"The hundredth user makes the product better for the first ninety-nine. That is why it is slow, then sudden.",
+  powerlaw:"A few inputs carry most of the result. Spreading effort evenly wastes most of it on the trivial many.",
+  lindy:"For ideas and tools, age is evidence. The longer something has already lasted, the longer it likely will."
+};
+
+const FAMILIES = {
+  energy:{label:"Energy & matter", color:"#d9a24a"},
+  life:{label:"Life & regulation", color:"#7fb59a"},
+  systems:{label:"Systems & dynamics", color:"#88a6d2"},
+  number:{label:"Number & chance", color:"#cf8f7a"}
+};
+const FAM = {
+  entropy:"energy", activation:"energy",
+  homeostasis:"life", allostatic:"life", priors:"life", helplessness:"life",
+  feedback:"systems", slowing:"systems", hysteresis:"systems", constraints:"systems", localoptima:"systems",
+  compounding:"number", regression:"number", goodhart:"number", antifragile:"number",
+  first_law:"energy", third_law:"energy", inertia:"energy", newton2:"energy", newton3:"energy",
+  selection:"life", carrying:"life",
+  emergence:"systems", network:"systems",
+  powerlaw:"number", lindy:"number"
+};
+const LINKS = [
+  ["entropy","allostatic"],["entropy","compounding"],["entropy","activation"],
+  ["activation","helplessness"],["activation","compounding"],
+  ["compounding","regression"],["regression","goodhart"],["regression","priors"],
+  ["goodhart","constraints"],["constraints","localoptima"],["localoptima","antifragile"],
+  ["antifragile","feedback"],["homeostasis","feedback"],["feedback","slowing"],
+  ["feedback","allostatic"],["slowing","hysteresis"],["slowing","allostatic"],
+  ["hysteresis","homeostasis"],["hysteresis","helplessness"],["priors","helplessness"],
+  ["first_law","entropy"],["first_law","allostatic"],["first_law","activation"],
+  ["third_law","entropy"],["third_law","first_law"],["third_law","localoptima"],
+  ["inertia","activation"],["inertia","homeostasis"],["inertia","feedback"],
+  ["newton2","inertia"],["newton2","constraints"],
+  ["newton3","homeostasis"],["newton3","feedback"],
+  ["selection","localoptima"],["selection","antifragile"],["selection","compounding"],
+  ["carrying","feedback"],["carrying","compounding"],["carrying","constraints"],
+  ["emergence","feedback"],["emergence","network"],
+  ["network","compounding"],["network","feedback"],
+  ["powerlaw","constraints"],["powerlaw","compounding"],["powerlaw","network"],
+  ["lindy","antifragile"],["lindy","compounding"]
+];
+
+/* ============================================================
+   TEACHINGS — a separate class of knowing (Tradition), welded to a law.
+   A teaching earns a node ONLY when it structurally rhymes with a mechanism
+   already in the catalogue. Convergence is the feature; honesty is the moat.
+   ============================================================ */
+const TRAD={label:"Teachings & traditions", color:"#cdb583"};
+const TEACHINGS=[
+  {id:"nishkama",num:"T01",name:"Nishkama Karma",sub:"act, but not for the fruits",tradition:"Bhagavad Gita",
+    oneline:"You have a right to your effort, never to its fruits. Give everything to the work and release the result.",
+    plain:"Krishna's answer to Arjuna's paralysis: do the work fully, but let go of your grip on the outcome. The point is not indifference to action, it is freedom from being ruled by a result you do not control.",
+    converges:["goodhart","helplessness"],
+    rhyme:"Goodhart's Law says the moment a measure becomes the target it stops measuring what you meant. Nishkama karma is the discipline that survives Goodhart: stay devoted to the work, detached from the metric. And like corrected helplessness, it puts agency where it actually lives, in the effort, not the outcome.",
+    misread:"Read as fatalism or 'don't care about results'. It is the opposite: total effort, minus the anxiety of clutching the fruit. The detachment is from the reward, not from the work.",
+    practise:["Name the one thing in front of you that is genuinely yours to do, and do it completely.","Separate the scoreboard from the game; check it rarely, and never mid-play.","When a result you cannot control hijacks you, return your attention to the next honest action."],
+    source:"Bhagavad Gita 2.47 ('karmany evadhikaras te ma phalesu kadachana'); 'nishkama karma' is the doctrinal label, not in-verse wording",translator:"Eknath Easwaran (1985); scholarly: Barbara Stoler Miller (1986); literal: Winthrop Sargeant"},
+  {id:"samatva",num:"T02",name:"Samatva",sub:"evenness in winning and losing",tradition:"Bhagavad Gita",
+    oneline:"Meet success and failure with the same steady mind. That evenness is the practice itself, not its reward.",
+    plain:"Right after 2.47, Krishna defines yoga as samatva, evenness: perform action established in equanimity, unmoved by whether it lands as gain or loss. Steadiness is the skill, not the prize for the work.",
+    converges:["regression","homeostasis"],
+    rhyme:"Regression to the mean says extreme results are part luck and drift back on their own. Samatva is the temperament that refuses to over-read the spike or the slump, the lived form of 'wait for more data points'. Like a homeostatic system, it keeps returning to a set point instead of chasing every swing.",
+    misread:"Not numbness or apathy. The even mind still acts with full effort; it just refuses to be jerked around by a single outcome.",
+    practise:["Before reacting to an extreme result, ask how much of it was luck.","Treat your best day and worst day as data, not identity.","Keep one steadying ritual you hold to regardless of how the day went."],
+    source:"Bhagavad Gita 2.48 ('samatvam yoga ucyate')",translator:"Eknath Easwaran (1985); scholarly: Barbara Stoler Miller (1986)"},
+  {id:"svadharma",num:"T03",name:"Svadharma",sub:"your own path, imperfectly, over another's done well",tradition:"Bhagavad Gita",
+    oneline:"Better to do your own work imperfectly than another's perfectly. Run your race, not a copied one.",
+    plain:"3.35: it is better to follow your own dharma, even without success, than to follow another's well. The verse is about acting from your own nature and situation rather than performing someone else's life.",
+    converges:["localoptima"],
+    rhyme:"Local optima says climbing someone else's hill can trap you below your own higher peak, and the way up is often first down, on your own terrain. Svadharma is the same counsel in moral form: search your own landscape, not the one that merely looks impressive next door.",
+    misread:"Historically misused to justify caste and fatalism ('stay where you were born'). Kept honestly, it means run your own search, not a borrowed one. The verse carries real scholarly dispute.",
+    practise:["Define success on the terms of your actual situation, not a comparison.","When you feel behind, check whose race you are running.","Choose the imperfect path that is yours over the polished one that is not."],
+    source:"Bhagavad Gita 3.35 (its near-parallel 18.47 shares the first line but not the 'better to die in your own dharma' clause)",translator:"Eknath Easwaran (1985); scholarly: Barbara Stoler Miller (1986)"},
+  {id:"dichotomy",num:"T04",name:"The Dichotomy of Control",sub:"some things are up to us, some are not",tradition:"Stoicism, Epictetus",
+    oneline:"Some things are within our power and some are not. Freedom begins with telling them apart.",
+    plain:"The opening of the Enchiridion: our judgements, impulses and desires are up to us; our body, reputation and results are not. Suffering comes from staking our peace on the second set, so invest where you have power and travel light on the rest.",
+    converges:["helplessness"],
+    rhyme:"Corrected learned helplessness found that the brain's real lever is detecting genuine control; agency is the skill that switches off the default passivity. Epictetus named the same lever two thousand years earlier: locate the one thing that is actually up to you, and act there.",
+    misread:"Not passivity or giving up on the world. It is the precise opposite: act hard on the controllable, and stop bleeding energy into what you cannot move.",
+    practise:["Split any worry into 'up to me' and 'not up to me', on paper.","Spend your effort entirely on the first column.","Re-detect one thing you genuinely control whenever helplessness creeps in."],
+    source:"Epictetus, Enchiridion 1",translator:"Robin Hard (2014); also Elizabeth Carter (1758)"},
+  {id:"amorfati",num:"T05",name:"Amor Fati",sub:"love what happens",tradition:"Stoicism / Nietzsche",
+    oneline:"Not merely bear what happens, but love it. Treat the shock as material, not just fate.",
+    plain:"The Stoics practised willing accordance with nature; Nietzsche sharpened it into a phrase and an ideal: to want nothing to be other than it is, and to find the necessary beautiful. It is a stance toward the unavoidable that turns it into fuel.",
+    converges:["antifragile"],
+    rhyme:"Antifragility is a convex response to disorder: small shocks help more than they hurt, so volatility becomes a net gain. Amor fati is the psychological version of that payoff, the disposition that metabolises a shock into growth instead of merely surviving it.",
+    misread:"Not passive resignation, and not forced positivity. You still prevent harm and act; amor fati is how you hold what you could not prevent.",
+    practise:["Ask of a setback: how could this be the raw material for the next move?","Separate 'accept what happened' from 'accept what comes next', which you still shape.","Keep your downside capped; love of fate is not a licence for reckless risk."],
+    source:"Nietzsche, The Gay Science section 276 (1882); Ecce Homo (written 1888, published 1908). Stoic precursor in Epictetus and Marcus Aurelius",translator:"Walter Kaufmann (Nietzsche). The phrase is Nietzsche's; the attitude is older"},
+  {id:"premeditatio",num:"T06",name:"Premeditatio Malorum",sub:"rehearse the loss in advance",tradition:"Stoicism, Seneca",
+    oneline:"Rehearse the misfortune before it comes, so it arrives as an old acquaintance, not an ambush.",
+    plain:"Seneca counsels imagining loss, exile and death in advance, not to wallow but to disarm. The unexpected lands hardest; the rehearsed blow is softened. It is a deliberate pre-mortem on your own comforts.",
+    converges:["antifragile","slowing"],
+    rhyme:"It works like the via-negativa side of antifragility, capping the downside so a shock cannot wreck you, and like critical slowing down's early-warning logic, finding the failure before it tips so you can build slack in time.",
+    misread:"Not anxiety or doom-spiralling. It is a bounded, deliberate rehearsal that you close and set down, the opposite of free-floating worry.",
+    practise:["Run a five-minute pre-mortem: assume the plan failed, and ask why.","Picture losing one thing you rely on, then return to the present with it intact.","Turn each rehearsed risk into one small piece of slack or insurance."],
+    source:"Seneca, Moral Letters to Lucilius 91 ('On the Lesson to be Drawn from the Burning of Lyons') and 24 ('On Despising Death')",translator:"Richard Mott Gummere (Loeb, 1917-25); modern scholarly: Graver and Long (2015)"},
+  {id:"viewfromabove",num:"T07",name:"The View From Above",sub:"see it from altitude",tradition:"Stoicism, Marcus Aurelius",
+    oneline:"Look down on your life as if from a great height, where the dramas shrink and the pattern shows.",
+    plain:"Marcus repeatedly zooms out, picturing human affairs from above: the crowds, the quarrels, the brief lives, all at once. From altitude, the part that felt enormous takes its real proportion, and you see the system instead of your spot in it.",
+    converges:["emergence"],
+    rhyme:"Emergence says the whole behaves in ways no single part can show; the pattern lives at the system level, not the node. The view from above is the practice of changing levels on purpose, stepping up to where the emergent shape, not your local panic, is what you see.",
+    misread:"A perspective exercise, not a cosmic claim. It does not say you are insignificant; it says most things are smaller than they feel up close.",
+    practise:["When stuck in a drama, deliberately zoom out a level: the week, the org, the decade.","Ask what the pattern looks like from outside your own seat.","Use altitude to re-rank what actually matters, then come back down and act."],
+    source:"Marcus Aurelius, Meditations 7.48 and 9.30 (also 12.24)",translator:"Gregory Hays (2002); also Robin Hard (2011)"},
+  {id:"wuwei",num:"T08",name:"Wu Wei",sub:"effortless action; do not force the river",tradition:"Taoism, Tao Te Ching",
+    oneline:"Act without forcing. Move with the grain of the system, like water finding its way down.",
+    plain:"Wu wei is not doing nothing; it is action without strain, without shoving against the nature of things. The Tao Te Ching praises water: soft and yielding, yet it wears down rock and always reaches the sea by taking the path of least resistance.",
+    converges:["newton3","homeostasis"],
+    rhyme:"Newton's third law says every push provokes an equal push back; force invites counter-force. Wu wei is the practical reply, stop shoving and find the low-resistance line, which also respects homeostasis: work with the system's set point instead of fighting it head on.",
+    misread:"Not laziness or passivity. It is skilful, well-timed action that meets less resistance, the judo of effort, not the absence of it.",
+    practise:["When you hit hard resistance, stop adding force and look for the path of least resistance.","Time the action to the system instead of forcing your schedule onto it.","Do less, but at the leverage point, rather than more everywhere."],
+    source:"Tao Te Ching: chapters 8, 43 and 63, stated doctrinally in 37 and 48",translator:"D. C. Lau (Penguin, 1963); also Robert G. Henricks (1989), from the Mawangdui manuscripts"},
+  {id:"pu",num:"T09",name:"The Uncarved Block",sub:"keep the potential open (pu)",tradition:"Taoism, Tao Te Ching",
+    oneline:"Stay like uncut wood: full of possibility precisely because you have not yet committed to one shape.",
+    plain:"Pu, the uncarved block, is the value of the unformed. Once wood is carved it can be only the one thing it became. The teaching prizes keeping potential open: simplicity before specialisation, options before optimisation.",
+    converges:["localoptima"],
+    rhyme:"Local optima warns that optimising too early locks you onto the nearest small peak, and the fix is to widen the search before you commit. The uncarved block is that discipline as a way of being: stay explorable, do not carve yourself into one shape prematurely.",
+    misread:"Not a rejection of skill or commitment. It is a caution against carving too soon, keeping the block whole while exploration still pays.",
+    practise:["Before optimising, ask whether you have explored enough to commit.","Keep one or two real options uncarved instead of forcing an early choice.","Prefer simple and reversible while the search still has value."],
+    source:"Tao Te Ching, chapter 28 (also 32 and 37)",translator:"D. C. Lau (Penguin, 1963)"},
+  {id:"anicca",num:"T10",name:"Anicca",sub:"impermanence",tradition:"Buddhism",
+    oneline:"Everything assembled comes apart. Nothing composed stays. That is not a flaw; it is the condition.",
+    plain:"Anicca, impermanence, is the first of the three marks of existence: all conditioned things arise and pass. Suffering grows from gripping what was always going to change. Seeing impermanence clearly loosens the grip.",
+    converges:["entropy"],
+    rhyme:"The second law says order is not free, and anything you stop feeding drifts toward disorder. Anicca is the same floor reached by introspection instead of instruments: everything composed decays, so the only stable things are the maintenance, and the letting go.",
+    misread:"Not nihilism or despair. Impermanence cuts both ways, the bad passes too, and it is a reason to attend now, not to disengage.",
+    practise:["Hold what you love with open hands, knowing it is on loan.","Read decay as the default, so maintenance is expected, not resented.","When clinging hurts, name the change you are refusing to allow."],
+    source:"Buddhist canon: Dhammapada 277 ('sabbe sankhara anicca'); the three marks of existence",translator:"Eknath Easwaran (1986); also Acharya Buddharakkhita (1985)"},
+  {id:"secondarrow",num:"T11",name:"The Second Arrow",sub:"pain is given; suffering is added",tradition:"Buddhism",
+    oneline:"The first arrow is the pain that happens to you. The second is the one you fire into yourself, and it is optional.",
+    plain:"In the Sallatha Sutta the Buddha distinguishes two arrows: an unpleasant event strikes (the first), and then we add resistance, rumination and the story about it (the second). The first is unavoidable. The second is the suffering we manufacture.",
+    converges:["priors"],
+    rhyme:"Predictive processing says you largely experience your model's prediction, corrected by the senses; the story arrives layered over the signal. The second arrow is exactly that layer, named from the inside: the prior-driven narrative we add to raw sensation, and the place where we actually have leverage.",
+    misread:"Not 'your pain is not real' or 'just think positive'. The first arrow is fully real. The teaching only points at the second, the part you add, as the part you can work on.",
+    practise:["When something hurts, separate the raw event from the story you are telling about it.","Catch the second arrow, the 'and this means...', before you fire it.","Treat the narrative as a prior to test, not a fact to obey."],
+    source:"Samyutta Nikaya 36.6, the Sallatha Sutta / Sallasutta ('The Dart' or 'The Arrow')",translator:"Bhikkhu Bodhi (2000)"},
+  {id:"shoshin",num:"T12",name:"Beginner's Mind",sub:"shoshin: see it as if for the first time",tradition:"Zen Buddhism",
+    oneline:"In the beginner's mind there are many possibilities; in the expert's, few. Meet it fresh.",
+    plain:"Shunryu Suzuki's idea: expertise narrows perception into well-worn grooves, and you stop seeing what is actually there. Beginner's mind is the deliberate practice of dropping the confident assumption so the thing can surprise you again.",
+    converges:["priors"],
+    rhyme:"Predictive processing says strong priors override weak evidence, so the more sure you are, the less you actually see. Beginner's mind is the corrective written as a practice: deliberately down-weight the confident prior so reality's error signal can get through.",
+    misread:"Not ignorance or pretending to know nothing. It is holding hard-won expertise loosely enough to notice the case in front of you that breaks the rule.",
+    practise:["Enter a familiar situation asking 'what if I am wrong about this?'","Down-weight your strongest assumption on purpose and look again.","Let an expert situation surprise you before you label it."],
+    source:"Shunryu Suzuki, Zen Mind, Beginner's Mind (1970)",translator:"Trudy Dixon, editor (original English transcription)"},
+  {id:"thistooshallpass",num:"T13",name:"This Too Shall Pass",sub:"the extreme will normalise",tradition:"Persian Sufi wisdom",
+    oneline:"Both the height and the depth are temporary. The ring is engraved on both sides.",
+    plain:"In the Sufi fable a king asks for words that hold true in every season; the answer, engraved on a ring, is 'this too shall pass'. It steadies you in grief and checks you in triumph, because neither extreme is the resting state.",
+    converges:["regression","slowing"],
+    rhyme:"Regression to the mean says extreme readings are part luck and drift back toward average on their own. 'This too shall pass' is that base rate worn as wisdom, with a caution that echoes critical slowing down: usually the extreme normalises, but watch the case where recovery keeps dragging.",
+    misread:"A base rate, not a guarantee. Most extremes settle; some do not, and treating it as certain can excuse ignoring a real, persisting decline. Used to rush someone through grief, it dismisses pain.",
+    practise:["In a high, enjoy it without building your plans on it lasting.","In a low, remember most extremes regress, and act to help them along.","Notice the exception: if a bad state is not passing, treat that as signal."],
+    source:"Persian Sufi tradition; associated with Attar of Nishapur and the fable of Solomon's ring; popularised in English by Edward FitzGerald in his 1852 collection 'Polonius' (the passage 'Solomon's Seal')",translator:"Edward FitzGerald (1852). Note: despite the common claim, it appears in no book of the Bible, including Ecclesiastes"},
+  {id:"nothingnew",num:"T14",name:"Nothing New Under the Sun",sub:"what lasts has lasted before",tradition:"Hebrew wisdom, Ecclesiastes",
+    oneline:"What has been will be again; there is nothing new under the sun. Age is the real test of an idea.",
+    plain:"Ecclesiastes surveys novelty and finds recurrence: the things that seem new are mostly old patterns returning. Read constructively, it is a filter, trust what has already recurred and endured over what merely glitters because it is recent.",
+    converges:["lindy"],
+    rhyme:"The Lindy effect says that for ideas and tools, the longer something has already survived, the longer it is likely to last; time has done your testing. 'Nothing new under the sun' is that filter in older language: prefer the durable and recurring over the merely novel.",
+    misread:"Not cynicism or 'nothing matters'. And it is often confused with memento mori, a different idea about mortality. Here it is a durability filter, not a counsel of despair.",
+    practise:["Before adopting the brand-new, ask what older pattern it is a version of.","Weight ideas that have already survived several cycles.","Treat 'unprecedented' as a claim to check, not a feature to buy."],
+    source:"Ecclesiastes 1:9 ('there is nothing new under the sun')",translator:"New Revised Standard Version; cf. King James Version"}
+];
+TEACHINGS.forEach(t=>{t.kind="teaching";FAM[t.id]="tradition";});
+// convergence edges: each teaching wired to the law(s) it rhymes with (primary first)
+const CONVERGE=[];
+TEACHINGS.forEach(t=>t.converges.forEach(lid=>CONVERGE.push([t.id,lid])));
+CONVERGE.forEach(p=>LINKS.push(p));
+// unified item lookup + reverse index (law id -> teachings that converge on it)
+const ITEM=new Map();LAWS.forEach(l=>ITEM.set(l.id,l));TEACHINGS.forEach(t=>ITEM.set(t.id,t));
+const byId=id=>ITEM.get(id);
+const TEACH_BY_LAW=(()=>{const m={};TEACHINGS.forEach(t=>t.converges.forEach((lid,i)=>{(m[lid]=m[lid]||[]).push({id:t.id,name:t.name,tradition:t.tradition,primary:i===0});}));return m;})();
+
+/* ============================================================
+   HELPERS + MATCHER + SPECIMEN
+   ============================================================ */
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hexA=(hex,a)=>{const n=parseInt(hex.slice(1),16);return`rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;};
+function norm(s){return " "+s.toLowerCase().replace(/[’'`]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" ";}
+function scoreLaw(input,law){let score=0;const hits=[];for(const raw of law.match){const m=norm(raw).trim();
+  if(m.includes(" ")){if(input.includes(m)){score+=3;hits.push(m);}}else{if(input.includes(" "+m+" ")){score+=1;hits.push(m);}}}
+  return{score,hits};}
+function diagnose(text){const input=norm(text);
+  return LAWS.map(l=>({law:l,...scoreLaw(input,l)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,3);}
+
+function specimenHTML(law){
+  return `<article class="spec">
+    <div class="spec-top"><span class="spec-num">Law ${String(law.num).padStart(2,"0")}</span><span class="spec-name">${esc(law.name)}</span></div>
+    <div class="spec-meta"><span class="tag">${esc(law.domain)}</span><span class="conf" data-c="${law.conf}">${law.conf}</span></div>
+    <p class="oneline">${esc(law.oneline)}</p>
+    <div class="field"><span class="k">The mechanism</span><span class="v">${esc(law.mechanism)}</span></div>
+    <div class="field"><span class="k">In your life</span><span class="v">${esc(law.inlife)}</span></div>
+    <div class="breaks"><span class="k">Where it breaks</span><span class="v">${esc(law.breaks)}</span></div>
+    <div class="field"><span class="k">Moves</span><ul class="moves">${law.moves.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>
+    <p class="src">Source — ${esc(law.source)}</p>
+  </article>`;
+}
+function teachingHTML(t){
+  const chips=t.converges.map(lid=>{const l=LAWS.find(x=>x.id===lid);return l?`<button type="button" class="also-chip law-chip" data-go="${l.id}">${esc(l.name)}</button>`:"";}).join("");
+  return `<article class="spec">
+    <div class="spec-top"><span class="spec-num">Tradition · ${esc(t.num)}</span><span class="spec-name">${esc(t.name)}</span></div>
+    <p class="t-sub">${esc(t.sub)}</p>
+    <div class="spec-meta"><span class="tag">${esc(t.tradition)}</span><span class="conf" data-c="Tradition">Tradition</span></div>
+    <p class="oneline">${esc(t.oneline)}</p>
+    <div class="field"><span class="k">In plain words</span><span class="v">${esc(t.plain)}</span></div>
+    <div class="rhyme"><span class="k">The mechanism it rhymes with</span><span class="v">${esc(t.rhyme)}</span><div class="rhyme-links">${chips}</div></div>
+    <div class="breaks"><span class="k">Where it's misread</span><span class="v">${esc(t.misread)}</span></div>
+    <div class="field"><span class="k">How to practise</span><ul class="moves">${t.practise.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>
+    <p class="src">Source — ${esc(t.source)}. Translation cited: ${esc(t.translator)}.</p>
+  </article>`;
+}
+function sagesHTML(lawId){
+  const list=TEACH_BY_LAW[lawId];if(!list||!list.length)return "";
+  const chips=list.map(s=>`<button type="button" class="also-chip teach-chip" data-go="${s.id}">${esc(s.name)} <span class="tc-trad">${esc(s.tradition.split(/[,/]/)[0].trim())}</span></button>`).join("");
+  return `<div class="sec-also sec-sages"><span class="k">Sages who found this too</span><p class="sages-note">The same structure, reached without instruments. Each is a separate, honest tradition, not a falsifiable law.</p>${chips}</div>`;
+}
+
+/* ============================================================
+   GRAPH MODEL + FORCE LAYOUT
+   ============================================================ */
+const N=[...ITEM.values()].map(x=>({id:x.id,name:x.name,fam:FAM[x.id],kind:x.kind==="teaching"?"teaching":"law",deg:0,x:0,y:0,vx:0,vy:0,fixed:false}));
+const nodeById=new Map(N.map(n=>[n.id,n]));
+const ADJ=new Map(N.map(n=>[n.id,new Set()]));
+LINKS.forEach(([a,b])=>{nodeById.get(a).deg++;nodeById.get(b).deg++;ADJ.get(a).add(b);ADJ.get(b).add(a);});
+const FAM_ANCHOR={energy:{x:120,y:-114},life:{x:-120,y:-114},systems:{x:118,y:118},number:{x:-118,y:118},tradition:{x:312,y:0}};
+N.forEach((n)=>{const an=FAM_ANCHOR[n.fam];n.x=an.x+(Math.random()-0.5)*80;n.y=an.y+(Math.random()-0.5)*80;});
+const nodeR=n=>5.5+n.deg*1.5;
+const nodeColor=n=>n.kind==="teaching"?TRAD.color:FAMILIES[n.fam].color;
+
+const REP=5500,LEN=64,SPRING=0.05,FAMK=0.15,XFAM=1.2,DAMP=0.85;
+function tick(al){
+  for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];
+    let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy||0.01,d=Math.sqrt(d2),f=REP/d2*(a.fam===b.fam?1:XFAM);
+    const fx=dx/d*f,fy=dy/d*f;a.vx+=fx*al;a.vy+=fy*al;b.vx-=fx*al;b.vy-=fy*al;}
+  for(const[aId,bId]of LINKS){const a=nodeById.get(aId),b=nodeById.get(bId);
+    let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||0.01,k=a.fam===b.fam?SPRING:SPRING*0.18,f=(d-LEN)*k;
+    const fx=dx/d*f,fy=dy/d*f;a.vx+=fx*al;a.vy+=fy*al;b.vx-=fx*al;b.vy-=fy*al;}
+  for(const n of N){const an=FAM_ANCHOR[n.fam];n.vx+=(an.x-n.x)*FAMK*al;n.vy+=(an.y-n.y)*FAMK*al;}
+  for(const n of N){if(n.fixed){n.vx=n.vy=0;continue;}n.vx*=DAMP;n.vy*=DAMP;n.x+=clamp(n.vx,-30,30);n.y+=clamp(n.vy,-30,30);}
+}
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let alpha=1;for(let i=0;i<360;i++){tick(alpha);alpha=Math.max(alpha*0.99,0.05);}
+alpha=reduceMotion?0:0.1;
+
+/* ============================================================
+   CANVAS, VIEW, RENDER
+   ============================================================ */
+const main=document.getElementById("main");
+const canvas=document.getElementById("galaxy");
+const ctx=canvas.getContext("2d");
+const tip=document.getElementById("gtip");
+const LABELFONT='"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif';
+let DPR=1,view={x:0,y:0,scale:1},hoverId=null,activeFam="all",userMoved=false,running=true,drag=null,stars=[],pulse=null,viewAnim=null;
+
+function makeStars(w,h){stars=[];const c=Math.round(w*h/9000);for(let i=0;i<c;i++)stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()<0.85?1:1.6});}
+function sizeCanvas(){DPR=Math.min(window.devicePixelRatio||1,2);const r=main.getBoundingClientRect();if(!r.width||!r.height)return;
+  canvas.width=r.width*DPR;canvas.height=r.height*DPR;canvas.style.width=r.width+"px";canvas.style.height=r.height+"px";
+  makeStars(r.width,r.height);if(!userMoved)fitView();}
+function fitView(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
+  const vis=N.filter(n=>typeof kindVis==="function"?kindVis(n):true);const set=vis.length?vis:N;
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const n of set){a=Math.min(a,n.x);c=Math.max(c,n.x);b=Math.min(b,n.y);d=Math.max(d,n.y);}
+  const pad=90,bw=(c-a)||1,bh=(d-b)||1;view.scale=clamp(Math.min(W/(bw+pad*2),H/(bh+pad*2)),0.3,2.4);
+  view.x=W/2-(a+c)/2*view.scale;view.y=H/2-(b+d)/2*view.scale;}
+function animateView(tx,ty,ts,dur=600){view._a={sx:view.x,sy:view.y,ss:view.scale,tx,ty,ts,t0:performance.now(),dur};viewAnim=view._a;userMoved=true;}
+function flyTo(n,scale=1.45){const W=canvas.clientWidth,H=canvas.clientHeight;
+  const dw=drawer.classList.contains("open")?Math.min(drawer.offsetWidth,W*0.6):0;
+  animateView((W-dw)/2-n.x*scale,H/2-n.y*scale,scale);}
+
+let kindFilter="both"; // both | laws | teachings
+const kindVis=n=>n.kind==="law"?kindFilter!=="teachings":kindFilter!=="laws";
+const famVis=n=>n.kind!=="law"||activeFam==="all"||n.fam===activeFam;
+const famOn=n=>kindVis(n)&&famVis(n);
+let showClusters=true, selectedId=null, jp=null, ji=0, journeyPath=null;
+const litBy=(srcId,n)=>srcId&&(srcId===n.id||ADJ.get(srcId).has(n.id));
+function convexHull(pts){
+  if(pts.length<3)return pts.slice();
+  const p=pts.slice().sort((a,b)=>a.x-b.x||a.y-b.y);
+  const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+  const lo=[];for(const pt of p){while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],pt)<=0)lo.pop();lo.push(pt);}
+  const up=[];for(let i=p.length-1;i>=0;i--){const pt=p[i];while(up.length>=2&&cross(up[up.length-2],up[up.length-1],pt)<=0)up.pop();up.push(pt);}
+  lo.pop();up.pop();return lo.concat(up);
+}
+function drawHull(mem,col,active,dashed){
+  if(mem.length<2)return;
+  const pad=26+Math.max.apply(null,mem.map(nodeR));
+  const hull=convexHull(mem.map(n=>({x:n.x,y:n.y})));
+  const cx=hull.reduce((s,p)=>s+p.x,0)/hull.length,cy=hull.reduce((s,p)=>s+p.y,0)/hull.length;
+  const exp=hull.map(p=>{const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)||1;return{x:p.x+dx/d*pad,y:p.y+dy/d*pad};});
+  ctx.beginPath();
+  if(exp.length>=3){const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+    let m0=mid(exp[exp.length-1],exp[0]);ctx.moveTo(m0.x,m0.y);
+    for(let i=0;i<exp.length;i++){const cur=exp[i],nx=exp[(i+1)%exp.length],m=mid(cur,nx);ctx.quadraticCurveTo(cur.x,cur.y,m.x,m.y);}
+    ctx.closePath();
+  }else{const r=pad+Math.max(40,Math.hypot(exp[0].x-cx,exp[0].y-cy));ctx.arc(cx,cy,r,0,6.283);}
+  ctx.fillStyle=hexA(col,active?(dashed?0.06:0.085):0.028);ctx.fill();
+  ctx.lineJoin="round";ctx.strokeStyle=hexA(col,active?0.34:0.12);ctx.lineWidth=1.4/view.scale;
+  if(dashed)ctx.setLineDash([7/view.scale,6/view.scale]);
+  ctx.stroke();if(dashed)ctx.setLineDash([]);
+}
+function drawClusters(){
+  if(kindFilter!=="teachings")for(const fam in FAMILIES){
+    drawHull(N.filter(n=>n.fam===fam),FAMILIES[fam].color,activeFam==="all"||activeFam===fam,false);
+  }
+  if(kindFilter!=="laws")drawHull(N.filter(n=>n.kind==="teaching"),TRAD.color,true,true);
+}
+function drawClusterLabels(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.textAlign="center";ctx.textBaseline="bottom";
+  ctx.font='600 10.5px ui-monospace,"SF Mono",Menlo,Consolas,monospace';
+  const lab=(mem,col,label,active)=>{if(mem.length<2)return;let cx=0,minY=1e9;for(const n of mem){cx+=n.x;if(n.y<minY)minY=n.y;}cx/=mem.length;
+    const pad=26+Math.max.apply(null,mem.map(nodeR));ctx.fillStyle=hexA(col,active?0.85:0.42);
+    ctx.fillText(label.toUpperCase(),cx*view.scale+view.x,(minY-pad)*view.scale+view.y-7);};
+  if(kindFilter!=="teachings")for(const fam in FAMILIES)lab(N.filter(n=>n.fam===fam),FAMILIES[fam].color,FAMILIES[fam].label,activeFam==="all"||activeFam===fam);
+  if(kindFilter!=="laws")lab(N.filter(n=>n.kind==="teaching"),TRAD.color,TRAD.label,true);
+}
+function draw(){
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="rgba(233,227,214,0.05)";for(const s of stars)ctx.fillRect(s.x,s.y,s.r,s.r);
+  ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);
+  if(showClusters)drawClusters();
+  for(const[aId,bId]of LINKS){const a=nodeById.get(aId),b=nodeById.get(bId);
+    if(!kindVis(a)||!kindVis(b))continue;
+    const on=famVis(a)&&famVis(b),conv=a.kind!==b.kind;
+    const hot=(selectedId&&(selectedId===aId||selectedId===bId))||(hoverId&&(hoverId===aId||hoverId===bId));
+    ctx.save();ctx.strokeStyle=hexA(conv?"#cdb583":"#d9a24a",on?(hot?0.55:(conv?0.16:0.1)):0.035);ctx.lineWidth=(hot?1.8:1)/view.scale;
+    if(conv)ctx.setLineDash([5/view.scale,5/view.scale]);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();}
+  if(journeyPath){ctx.lineJoin="round";for(let i=0;i<journeyPath.length-1;i++){const pa=nodeById.get(journeyPath[i]),pb=nodeById.get(journeyPath[i+1]);
+    ctx.strokeStyle=hexA("#d9a24a",i<ji?0.75:0.32);ctx.lineWidth=(i<ji?2.6:2)/view.scale;
+    ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();}}
+  if(pulse){const n=nodeById.get(pulse.id),dt=performance.now()-pulse.t0;
+    if(dt<2600){const k=(dt%900)/900,rr=nodeR(n)+k*30;ctx.strokeStyle=hexA(nodeColor(n),(1-k)*0.7);
+      ctx.lineWidth=1.6/view.scale;ctx.beginPath();ctx.arc(n.x,n.y,rr,0,6.283);ctx.stroke();}else pulse=null;}
+  for(const n of N){if(!kindVis(n))continue;const r=nodeR(n),col=nodeColor(n);
+    const isSel=n.id===selectedId,isHov=n.id===hoverId,lit=litBy(selectedId,n)||litBy(hoverId,n);
+    let a;if(isSel)a=1;else if(!famVis(n))a=0.12;else if(selectedId)a=lit?1:0.4;else a=1;
+    ctx.shadowColor=hexA(col,0.6*a);ctx.shadowBlur=isSel?26:isHov?22:11;
+    if(n.kind==="teaching"){
+      ctx.fillStyle=hexA("#0f1218",Math.min(0.9,0.55*a+0.25));ctx.beginPath();ctx.arc(n.x,n.y,r,0,6.283);ctx.fill();
+      ctx.fillStyle=hexA(col,0.13*a);ctx.fill();ctx.shadowBlur=0;
+      ctx.strokeStyle=hexA(col,0.95*a);ctx.lineWidth=1.9/view.scale;ctx.beginPath();ctx.arc(n.x,n.y,r,0,6.283);ctx.stroke();
+    }else{
+      ctx.fillStyle=hexA(col,a);ctx.beginPath();ctx.arc(n.x,n.y,r,0,6.283);ctx.fill();ctx.shadowBlur=0;
+    }
+    if(isSel){ctx.strokeStyle=hexA(col,0.95);ctx.lineWidth=2.4/view.scale;ctx.beginPath();ctx.arc(n.x,n.y,r+5/view.scale,0,6.283);ctx.stroke();
+      ctx.strokeStyle=hexA("#e9e3d6",0.5);ctx.lineWidth=1.1/view.scale;ctx.beginPath();ctx.arc(n.x,n.y,r+10/view.scale,0,6.283);ctx.stroke();}
+    else if(isHov||lit){ctx.strokeStyle=hexA(col,0.85);ctx.lineWidth=1.5/view.scale;ctx.beginPath();ctx.arc(n.x,n.y,r+4/view.scale,0,6.283);ctx.stroke();}}
+  ctx.restore();
+  if(showClusters)drawClusterLabels();
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.textAlign="center";ctx.textBaseline="top";
+  ctx.font=`${clamp(12*Math.sqrt(view.scale),10.5,16)}px ${LABELFONT}`;
+  for(const n of N){if(!kindVis(n))continue;const isSel=n.id===selectedId,lit=litBy(selectedId,n)||litBy(hoverId,n);
+    let a;if(isSel)a=1;else if(!famVis(n))a=0;else if(selectedId)a=lit?0.95:0.28;else a=0.82;if(a<=0)continue;
+    const sx=n.x*view.scale+view.x,sy=n.y*view.scale+view.y+nodeR(n)*view.scale+5;
+    ctx.shadowColor="rgba(8,10,13,0.95)";ctx.shadowBlur=5;ctx.fillStyle=hexA(n.kind==="teaching"?"#e7d9b6":"#ece7df",a);ctx.fillText(n.name,sx,sy);ctx.shadowBlur=0;}
+  if(journeyPath){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.textAlign="center";ctx.textBaseline="middle";ctx.font='600 10px ui-monospace,Menlo,Consolas,monospace';
+    for(let i=0;i<journeyPath.length;i++){const n=nodeById.get(journeyPath[i]),sx=n.x*view.scale+view.x,sy=n.y*view.scale+view.y-nodeR(n)*view.scale-11;
+      ctx.beginPath();ctx.arc(sx,sy,8,0,6.283);ctx.fillStyle=i===ji?"#d9a24a":"rgba(15,18,24,0.95)";ctx.fill();
+      ctx.lineWidth=1;ctx.strokeStyle=hexA("#d9a24a",0.85);ctx.stroke();
+      ctx.fillStyle=i===ji?"#1a1206":"#e9e3d6";ctx.fillText(String(i+1),sx,sy+0.5);}}
+}
+function frame(){
+  if(running){
+    if(viewAnim){const k=clamp((performance.now()-viewAnim.t0)/viewAnim.dur,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      view.x=viewAnim.sx+(viewAnim.tx-viewAnim.sx)*e;view.y=viewAnim.sy+(viewAnim.ty-viewAnim.sy)*e;view.scale=viewAnim.ss+(viewAnim.ts-viewAnim.ss)*e;if(k>=1)viewAnim=null;}
+    if(alpha>0.02){tick(alpha);alpha*=0.99;}
+    draw();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ============================================================
+   INTERACTION
+   ============================================================ */
+function ptr(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function nodeAt(px,py){for(const n of N){const sx=n.x*view.scale+view.x,sy=n.y*view.scale+view.y;
+  if(Math.hypot(px-sx,py-sy)<=nodeR(n)*view.scale+7)return n;}return null;}
+function zoomAt(px,py,f){const gx=(px-view.x)/view.scale,gy=(py-view.y)/view.scale;
+  view.scale=clamp(view.scale*f,0.3,3.4);view.x=px-gx*view.scale;view.y=py-gy*view.scale;userMoved=true;viewAnim=null;}
+function showTip(n){const it=byId(n.id),isT=it.kind==="teaching";
+  tip.style.left=(n.x*view.scale+view.x)+"px";tip.style.top=(n.y*view.scale+view.y-nodeR(n)*view.scale)+"px";
+  const meta=isT?`${esc(it.tradition)} · Tradition — click to open`:`${esc(it.domain)} · ${it.conf} — click to open`;
+  tip.innerHTML=`<span class="tname">${esc(n.name)}</span><span class="ttake">${esc(TAKEAWAYS[n.id]||it.oneline)}</span><span class="topen">${meta}</span>`;
+  tip.hidden=false;}
+
+canvas.addEventListener("pointerdown",e=>{const p=ptr(e);tip.hidden=true;try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  const n=nodeAt(p.x,p.y);
+  if(n){drag={t:"node",n,moved:false,sx:p.x,sy:p.y};n.fixed=true;}
+  else{drag={t:"pan",moved:false,sx:p.x,sy:p.y,ox:view.x,oy:view.y};canvas.classList.add("grabbing");viewAnim=null;}});
+canvas.addEventListener("pointermove",e=>{const p=ptr(e);
+  if(!drag){const n=nodeAt(p.x,p.y);if(n){hoverId=n.id;canvas.style.cursor="pointer";showTip(n);}else{hoverId=null;canvas.style.cursor="";tip.hidden=true;}return;}
+  if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>4)drag.moved=true;
+  if(drag.t==="pan"){view.x=drag.ox+(p.x-drag.sx);view.y=drag.oy+(p.y-drag.sy);userMoved=true;}
+  else{drag.n.x=(p.x-view.x)/view.scale;drag.n.y=(p.y-view.y)/view.scale;drag.n.vx=drag.n.vy=0;alpha=Math.max(alpha,0.3);}});
+function endDrag(){if(!drag)return;if(drag.t==="node"){drag.n.fixed=false;if(!drag.moved)openDetail(drag.n.id);alpha=Math.max(alpha,0.4);}
+  canvas.classList.remove("grabbing");drag=null;}
+canvas.addEventListener("pointerup",endDrag);
+canvas.addEventListener("pointercancel",endDrag);
+canvas.addEventListener("pointerleave",()=>{if(!drag){hoverId=null;tip.hidden=true;canvas.style.cursor="";}});
+canvas.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const p=ptr(e);zoomAt(p.x,p.y,e.deltaY<0?1.12:0.89);}},{passive:false});
+canvas.addEventListener("dblclick",e=>{const p=ptr(e);zoomAt(p.x,p.y,1.4);});
+document.getElementById("zoomIn").addEventListener("click",()=>zoomAt(canvas.clientWidth/2,canvas.clientHeight/2,1.25));
+document.getElementById("zoomOut").addEventListener("click",()=>zoomAt(canvas.clientWidth/2,canvas.clientHeight/2,0.8));
+document.getElementById("fitBtn").addEventListener("click",()=>{userMoved=false;fitView();});
+const clustersBtn=document.getElementById("clustersBtn");
+clustersBtn.addEventListener("click",()=>{showClusters=!showClusters;clustersBtn.classList.toggle("active",showClusters);clustersBtn.querySelector(".sw").textContent=showClusters?"on":"off";});
+
+/* ============================================================
+   AI via the Cloudflare Worker proxy (the Azure key lives in the Worker, never here)
+   ============================================================ */
+const WORKER_URL="https://invariant-ai.rj-labs.workers.dev"; // Cloudflare Worker proxy (Azure key server-side); the gear can override
+const AI={
+  get url(){return (localStorage.getItem("inv_ai_url")||WORKER_URL||"").replace(/\/+$/,"");},
+  get cid(){let c=localStorage.getItem("inv_cid");if(!c){c=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():"c"+Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem("inv_cid",c);}return c;}
+};
+const aiReady=()=>!!AI.url;
+async function callAI(messages,opts={}){
+  if(!AI.url)throw new Error("No AI proxy configured.");
+  const res=await fetch(AI.url+"/v1/chat/completions",{method:"POST",
+    headers:{"Content-Type":"application/json","X-Client-Id":AI.cid},
+    body:JSON.stringify({messages,json:!!opts.json,temperature:opts.temperature??0.5,max_tokens:opts.max_tokens??600})});
+  if(!res.ok){let m="HTTP "+res.status;try{const e=await res.json();m=(e&&e.error&&(e.error.message||e.error.code))||m;}catch(_){}throw new Error(m);}
+  const data=await res.json();
+  return (data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+}
+async function tailorReframe(law,problem,outEl,btn){
+  btn.disabled=true;const label=btn.textContent;btn.textContent="Thinking...";outEl.classList.add("show");
+  const txtEl=outEl.querySelector("[data-ai-text]");txtEl.textContent="";
+  const sys="You apply a single named principle to one person's specific problem. Be concrete and specific to THEIR words; never write a sentence that would fit any problem equally well. Use these three headers exactly: 'How this law is operating here', 'Where this lens might mislead you', and 'Two moves to try this week'. No flattery, no mysticism, and do not use em dashes. Under 180 words.";
+  const usr=`PRINCIPLE: ${law.name} (${law.oneline})\nMECHANISM: ${law.mechanism}\nKNOWN BOUNDARY: ${law.breaks}\n\nTHE PERSON'S PROBLEM, IN THEIR WORDS: "${problem}"`;
+  try{const out=await callAI([{role:"system",content:sys},{role:"user",content:usr}],{max_tokens:520,temperature:0.5});
+    txtEl.textContent=out.trim()||"No content returned.";}
+  catch(err){txtEl.textContent="Could not reach the AI proxy. "+err.message;}
+  finally{btn.disabled=false;btn.textContent=label;}
+}
+async function findLawWithAI(problem){
+  const list=LAWS.map(l=>`${l.id}: ${l.name} (${l.oneline})`).join("\n");
+  const sys="You match a person's problem to the single most relevant law from the list. Reply ONLY as compact JSON: {\"id\":\"<one id from the list>\",\"why\":\"<=12 words on why\"}. The id must be exactly one of the listed ids.";
+  const usr=`LAWS:\n${list}\n\nPROBLEM: "${problem}"`;
+  const out=await callAI([{role:"system",content:sys},{role:"user",content:usr}],{json:true,max_tokens:120,temperature:0.2});
+  let o=null;try{o=JSON.parse(out);}catch(_){const m=out.match(/"id"\s*:\s*"([a-z_0-9]+)"/);if(m)o={id:m[1]};}
+  return (o&&nodeById.get(o.id))?o:null;
+}
+
+/* ============================================================
+   DETAIL DRAWER
+   ============================================================ */
+const drawer=document.getElementById("drawer");
+const drawerBody=document.getElementById("drawerBody");
+let detailCtx={};
+function openDetail(id,ctx={}){
+  const item=byId(id);if(!item)return;detailCtx={id,...ctx};
+  const isT=item.kind==="teaching";
+  const {hits=null,secondary=[],problem=null,aiwhy=null,journey=false}=ctx;
+  const jstrip=(journey&&jp)?journeyStripHTML():"";
+  const matchline=hits&&hits.length?`<p class="matchline">Matched on <b>${esc([...new Set(hits)].slice(0,4).join(" · "))}</b></p>`
+    :aiwhy?`<p class="matchline">AI found this · <b>${esc(aiwhy)}</b></p>`:"";
+  const body=isT?teachingHTML(item):specimenHTML(item);
+  const sages=isT?"":sagesHTML(id);
+  const sec=secondary.length?`<div class="sec-also"><span class="k">Also worth a look</span>${secondary.map(s=>`<button type="button" class="also-chip" data-go="${s.id}">${esc(s.name)}</button>`).join("")}</div>`:"";
+  let ai="";
+  if(problem&&!journey&&!isT){ai=aiReady()
+    ? `<div class="ai-wrap"><button type="button" class="btn btn-ghost" id="tailorBtn">Tailor this to my words with AI</button><div class="ai-out" id="aiOut"><span class="h">Tailored to your situation</span><span data-ai-text></span></div></div>`
+    : `<p class="ai-hint">Want this written for your exact words? <a id="openSet">Connect the AI proxy</a> (the gear). The match above already works without it.</p>`;}
+  drawerBody.innerHTML=jstrip+matchline+body+sages+sec+ai;
+  drawer.classList.add("open");
+  drawerBody.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>openDetail(b.dataset.go,{problem})));
+  const tb=drawerBody.querySelector("#tailorBtn");if(tb)tb.addEventListener("click",()=>tailorReframe(item,problem,drawerBody.querySelector("#aiOut"),tb));
+  const os=drawerBody.querySelector("#openSet");if(os)os.addEventListener("click",openSettings);
+  const jx=drawerBody.querySelector("#jExit");if(jx)jx.addEventListener("click",exitJourney);
+  const jpv=drawerBody.querySelector("#jPrev");if(jpv)jpv.addEventListener("click",()=>gotoStep(ji-1));
+  const jnx=drawerBody.querySelector("#jNext");if(jnx)jnx.addEventListener("click",()=>{if(ji>=jp.steps.length-1)exitJourney();else gotoStep(ji+1);});
+  selectedId=id;
+  drawerBody.scrollTop=0;drawer.scrollTop=0;
+}
+function closeDrawer(){drawer.classList.remove("open");selectedId=null;jp=null;journeyPath=null;}
+document.getElementById("drawerX").addEventListener("click",closeDrawer);
+
+/* ============================================================
+   COMMAND BAR (diagnose drives the map)
+   ============================================================ */
+const cmd=document.getElementById("cmd"),qEl=document.getElementById("q"),cmdEx=document.getElementById("cmdEx");
+async function runDiagnose(text){
+  text=(text||"").trim();if(!text)return;
+  jp=null;journeyPath=null;
+  const results=diagnose(text);
+  if(results.length){
+    setView("map");const top=results[0],node=nodeById.get(top.law.id);activeFam="all";syncFam();
+    openDetail(top.law.id,{hits:top.hits,problem:text,secondary:results.slice(1).map(r=>r.law)});
+    flyTo(node);pulse={id:node.id,t0:performance.now()};return;
+  }
+  setView("map");
+  if(aiReady()){
+    drawerBody.innerHTML=`<p class="matchline">Asking the AI to find the law...</p>`;drawer.classList.add("open");
+    try{const r=await findLawWithAI(text);
+      if(r){const node=nodeById.get(r.id);activeFam="all";syncFam();openDetail(r.id,{problem:text,aiwhy:r.why});flyTo(node);pulse={id:node.id,t0:performance.now()};return;}
+    }catch(err){drawerBody.innerHTML=`<p class="matchline">AI search failed</p><div class="spec"><p class="oneline">${esc(err.message)}</p></div>`;return;}
+  }
+  drawerBody.innerHTML=`<p class="matchline">No keyword match</p><div class="spec"><p class="oneline">Try naming the shape of the problem.</p><div class="field"><span class="v">Is it decaying, snapping back, spiralling, capped by a bottleneck, burning out, or stuck after the cause is gone? Use one of those words, or open any law on the map.</span></div>${aiReady()?"":`<p class="ai-hint">Or <a id="openSet">connect the AI proxy</a> (the gear) and it searches by meaning, not keywords.</p>`}</div>`;
+  drawer.classList.add("open");
+  const os=drawerBody.querySelector("#openSet");if(os)os.addEventListener("click",openSettings);
+}
+cmd.addEventListener("submit",e=>{e.preventDefault();runDiagnose(qEl.value);cmdEx.classList.remove("show");qEl.blur();});
+qEl.addEventListener("focus",()=>{if(!qEl.value)cmdEx.classList.add("show");});
+qEl.addEventListener("input",()=>{cmdEx.classList.toggle("show",!qEl.value);});
+document.addEventListener("click",e=>{if(!cmd.contains(e.target))cmdEx.classList.remove("show");});
+cmdEx.querySelectorAll(".ex").forEach(b=>b.addEventListener("click",()=>{qEl.value=b.dataset.q;cmdEx.classList.remove("show");runDiagnose(b.dataset.q);}));
+
+/* ============================================================
+   RAIL: legend / family filter / replay
+   ============================================================ */
+const famlist=document.getElementById("famlist");
+const famCounts={};for(const id in FAM)famCounts[FAM[id]]=(famCounts[FAM[id]]||0)+1;
+famlist.innerHTML=`<button type="button" class="famitem active" data-fam="all"><span class="dot" style="background:linear-gradient(90deg,#d9a24a,#7fb59a,#88a6d2,#cf8f7a)"></span>All laws<span class="ct">${LAWS.length}</span></button>`+
+  Object.entries(FAMILIES).map(([k,f])=>`<button type="button" class="famitem" data-fam="${k}"><span class="dot" style="background:${f.color}"></span>${esc(f.label)}<span class="ct">${famCounts[k]}</span></button>`).join("");
+function syncFam(){
+  famlist.querySelectorAll("[data-fam]").forEach(b=>b.classList.toggle("active",b.dataset.fam===activeFam));
+  const ks=document.getElementById("kindSeg");if(ks)ks.querySelectorAll("[data-kind]").forEach(b=>b.classList.toggle("active",b.dataset.kind===kindFilter));
+  famlist.classList.toggle("dim",kindFilter==="teachings");
+  [...document.getElementById("libList").children].forEach(c=>{
+    const k=c.dataset.kind;let show;
+    if(k==="teaching")show=kindFilter!=="laws";
+    else show=kindFilter!=="teachings"&&(activeFam==="all"||c.dataset.fam===activeFam);
+    c.classList.toggle("hide",!show);});
+}
+famlist.addEventListener("click",e=>{const b=e.target.closest("[data-fam]");if(!b)return;activeFam=b.dataset.fam;if(kindFilter==="teachings")kindFilter="both";syncFam();});
+document.getElementById("kindSeg").addEventListener("click",e=>{const b=e.target.closest("[data-kind]");if(!b)return;kindFilter=b.dataset.kind;if(kindFilter==="teachings")activeFam="all";syncFam();});
+document.querySelector(".tradlegend").addEventListener("click",()=>{kindFilter="teachings";activeFam="all";syncFam();});
+/* ============================================================
+   GUIDED JOURNEYS (a learning path through the map; replaces the old shake)
+   ============================================================ */
+const JOURNEYS=[
+  {id:"start",title:"Start here: the four families",blurb:"One marquee law from each family, to get the lay of the land.",steps:[
+    {id:"entropy",bridge:"Energy & matter. Order is never free; nothing holds its shape unless you feed it."},
+    {id:"feedback",bridge:"Systems & dynamics. Most behaviour is a loop, amplifying or stabilising."},
+    {id:"allostatic",bridge:"Life & regulation. Living things predict and pay a real cost to keep adapting."},
+    {id:"compounding",bridge:"Number & chance. Small, steady, protected inputs are what actually win."}]},
+  {id:"fallapart",title:"Why things fall apart",blurb:"Decay, depletion, and the slow slide to a tipping point.",steps:[
+    {id:"entropy",bridge:"Everything you value drifts toward mess the moment you stop maintaining it."},
+    {id:"first_law",bridge:"And the energy to maintain it is conserved, never free. A yes is always a no."},
+    {id:"allostatic",bridge:"Spend that energy without refilling and the body sends the bill: burnout."},
+    {id:"slowing",bridge:"Push a tiring system far enough and it stops bouncing back, just before it tips."},
+    {id:"hysteresis",bridge:"Once it tips, removing the cause does not undo it. The new shape holds itself in place."}]},
+  {id:"getmoving",title:"Why you can't get moving",blurb:"Starting, momentum, agency, and the pushback you provoke.",steps:[
+    {id:"inertia",bridge:"You keep doing exactly what you are doing until a force changes it."},
+    {id:"activation",bridge:"That force is highest right at the start. The hump is the actual task."},
+    {id:"helplessness",bridge:"When you stop trying at all, that is the default under long stress, not a verdict on you."},
+    {id:"homeostasis",bridge:"And when you do push, the system pushes back toward its old set point."},
+    {id:"newton3",bridge:"Every push provokes a push back. Plan for the reaction before you act."}]},
+  {id:"systems",title:"How systems behave",blurb:"Loops, set points, emergence, scale, and ceilings.",steps:[
+    {id:"feedback",bridge:"Start with the loop. Output feeds back to amplify or to settle."},
+    {id:"homeostasis",bridge:"A stabilising loop defends a set point. That is why change snaps back."},
+    {id:"emergence",bridge:"Stack enough local interactions and the whole does things no part can."},
+    {id:"network",bridge:"Connect those parts and value can grow faster than their number."},
+    {id:"carrying",bridge:"But nothing grows forever. Every system meets its ceiling and bends."},
+    {id:"slowing",bridge:"And near the edge, recovery slows. That is your early warning."}]},
+  {id:"outcomes",title:"Thinking clearly about luck",blurb:"Noise, skew, gaming, compounding, and what to trust.",steps:[
+    {id:"regression",bridge:"Extremes are part luck and drift back on their own. Do not over-read them."},
+    {id:"powerlaw",bridge:"Outcomes are rarely even. A vital few inputs carry most of the result."},
+    {id:"goodhart",bridge:"Turn one of those into a target and it stops measuring what you meant."},
+    {id:"compounding",bridge:"What quietly wins is small inputs you protect and never interrupt."},
+    {id:"antifragile",bridge:"Structure them so volatility helps you instead of breaking you."},
+    {id:"lindy",bridge:"And trust what has already lasted. For ideas, age is evidence."}]},
+  {id:"converge",title:"Where the sages and the science agree",blurb:"Three places a scientist and a sage, centuries apart, found the same structure.",steps:[
+    {id:"goodhart",bridge:"An economist's trap: the moment a measure becomes the target, people optimise the number and hollow out the thing it stood for."},
+    {id:"nishkama",bridge:"The Gita, long before the economist: act with full effort, but release the fruit. Devoted to the work, detached from the metric. The same trap, dodged from the inside."},
+    {id:"helplessness",bridge:"The lab version of giving up: passivity is the default under long stress, and what the brain actually learns is to detect control."},
+    {id:"dichotomy",bridge:"Epictetus, in one line in Rome: separate what is up to you from what is not, and spend yourself only on the first. The same lever, named by hand."},
+    {id:"entropy",bridge:"The second law: order is not free, and anything you stop feeding drifts toward mess."},
+    {id:"anicca",bridge:"Buddhism, by sitting still instead of measuring: everything composed comes apart. The same floor, found without a thermometer."}]}
+];
+function journeyStripHTML(){
+  const n=jp.steps.length,atEnd=ji>=n-1;
+  const dots=jp.steps.map((s,i)=>`<span class="jdot${i===ji?" on":i<ji?" done":""}"></span>`).join("");
+  return `<div class="jstrip"><div class="jstrip-top"><span class="jtitle">${esc(jp.title)}</span><button type="button" class="jexit" id="jExit">Exit path</button></div>`+
+    `<div class="jprog"><span class="jstep">Step ${ji+1} of ${n}</span><span class="jdots">${dots}</span></div>`+
+    `<p class="jbridge">${esc(jp.steps[ji].bridge)}</p>`+
+    `<div class="jnav"><button type="button" class="btn btn-ghost" id="jPrev"${ji===0?" disabled":""}>Back</button><button type="button" class="btn btn-amber" id="jNext">${atEnd?"Finish":"Next law"}</button></div></div>`;
+}
+function startJourney(jid){jp=JOURNEYS.find(j=>j.id===jid);if(!jp)return;ji=0;journeyPath=jp.steps.map(s=>s.id);closeOverlay(journeysOv);setView("map");activeFam="all";syncFam();gotoStep(0);}
+function gotoStep(i){if(!jp)return;ji=clamp(i,0,jp.steps.length-1);const id=jp.steps[ji].id;openDetail(id,{journey:true});flyTo(nodeById.get(id));pulse={id,t0:performance.now()};}
+function exitJourney(){const cur=jp?jp.steps[ji].id:selectedId;jp=null;journeyPath=null;if(cur)openDetail(cur);else closeDrawer();}
+const jlistEl=document.getElementById("jlist");
+jlistEl.innerHTML=JOURNEYS.map(j=>`<button type="button" class="jcard" data-journey="${j.id}"><span class="jcard-t">${esc(j.title)}</span><span class="jcard-b">${esc(j.blurb)}</span><span class="jcard-n">${j.steps.length} stops →</span></button>`).join("");
+jlistEl.addEventListener("click",e=>{const b=e.target.closest("[data-journey]");if(b)startJourney(b.dataset.journey);});
+document.getElementById("journeyBtn").addEventListener("click",()=>openOverlay(journeysOv));
+
+/* ============================================================
+   LIST VIEW + VIEW TOGGLE
+   ============================================================ */
+const libList=document.getElementById("libList"),listView=document.getElementById("listView");
+function cardHTML(law){return `<button type="button" class="lawcard" data-go="${law.id}" data-c="${law.conf}" data-fam="${FAM[law.id]}" data-kind="law">
+  <span class="lawcard-top"><span class="lawcard-num">Law ${String(law.num).padStart(2,"0")}</span><span class="conf" data-c="${law.conf}">${law.conf}</span></span>
+  <span class="lawcard-name">${esc(law.name)}</span><span class="lawcard-dom">${esc(law.domain)}</span>
+  <span class="lawcard-take">${esc(TAKEAWAYS[law.id]||law.oneline)}</span><span class="lawcard-open">Open ↗</span></button>`;}
+function teachingCardHTML(t){return `<button type="button" class="lawcard teachcard" data-go="${t.id}" data-c="Tradition" data-kind="teaching">
+  <span class="lawcard-top"><span class="lawcard-num">Tradition · ${esc(t.num)}</span><span class="conf" data-c="Tradition">Tradition</span></span>
+  <span class="lawcard-name">${esc(t.name)}</span><span class="lawcard-dom">${esc(t.tradition)}</span>
+  <span class="lawcard-take">${esc(t.oneline)}</span><span class="lawcard-open">Open ↗</span></button>`;}
+libList.innerHTML=LAWS.map(cardHTML).join("")+TEACHINGS.map(teachingCardHTML).join("");
+libList.addEventListener("click",e=>{const c=e.target.closest("[data-go]");if(c)openDetail(c.dataset.go);});
+function setView(v){
+  document.querySelectorAll(".viewtoggle .vt").forEach(x=>x.classList.toggle("active",x.dataset.view===v));
+  const map=v==="map";listView.hidden=map;running=map;if(map){sizeCanvas();}
+}
+document.querySelectorAll(".viewtoggle .vt").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+
+/* ============================================================
+   OVERLAYS: about + settings
+   ============================================================ */
+function openOverlay(el){el.hidden=false;document.body.classList.add("modal-open");}
+function closeOverlay(el){el.hidden=true;document.body.classList.remove("modal-open");}
+const about=document.getElementById("about"),settings=document.getElementById("settings"),journeysOv=document.getElementById("journeys");
+document.getElementById("aboutBtn").addEventListener("click",()=>openOverlay(about));
+function openSettings(){document.getElementById("aiUrl").value=AI.url;openOverlay(settings);}
+document.getElementById("setBtn").addEventListener("click",openSettings);
+[about,settings,journeysOv].forEach(o=>o.addEventListener("click",e=>{if(e.target.hasAttribute("data-close"))closeOverlay(o);}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){[about,settings,journeysOv].forEach(o=>{if(!o.hidden)closeOverlay(o);});if(drawer.classList.contains("open"))closeDrawer();}});
+document.getElementById("aiSave").addEventListener("click",()=>{
+  const u=document.getElementById("aiUrl").value.trim();const st=document.getElementById("aiStatus");
+  if(u){localStorage.setItem("inv_ai_url",u);st.style.color="var(--est)";st.textContent="Connected. AI search and the Tailor button are on. Try the command bar.";}
+  else{localStorage.removeItem("inv_ai_url");st.style.color="var(--ana)";st.textContent="Cleared. The app still works with keyword matching.";}
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+sizeCanvas();requestAnimationFrame(frame);
+if(window.ResizeObserver)new ResizeObserver(()=>sizeCanvas()).observe(main);
+else window.addEventListener("resize",sizeCanvas);
+document.addEventListener("visibilitychange",()=>{running=!document.hidden&&listView.hidden;});
+</script>
+</body>
+</html>
