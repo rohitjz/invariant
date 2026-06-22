@@ -1,6 +1,6 @@
 # Teachings sources and citations
 
-The audit trail for the 14 teachings in Invariant. Every entry names the text, chapter and verse, the translator cited in the app, the law it converges with, and the standard misreading. This is the teachings equivalent of the laws' "where it breaks," and it is what keeps the Tradition class honest.
+The audit trail for the 27 teachings in Invariant (14 original, plus 13 added 2026-06-22; see the dated section near the end). Every entry names the text, chapter and verse, the translator cited in the app, the law it converges with, and the standard misreading. This is the teachings equivalent of the laws' "where it breaks," and it is what keeps the Tradition class honest.
 
 ## Why this document exists
 
@@ -131,6 +131,94 @@ Six **precision edits** from the verification pass:
 4. "Solomon's Seal" described as a passage within FitzGerald's 1852 *Polonius*, not a standalone work.
 5. Wu wei: softened to "chapters 8, 43, 63, stated doctrinally in 37 and 48"; cited Lau and Henricks, not Mitchell as authoritative.
 6. Three "do-not-confuse" flags kept in the source notes: BG 3.35 vs 18.47 (death clause is 3.35 only); Dhp 279 reads `dhamma` not `sankhara`; SN 36.6 title is Sallasutta / "The Dart" / "The Arrow," one text.
+
+## The next 13 teachings (added 2026-06-22)
+
+Added after an exhaustiveness review. The brief was to mine the Bhagavad Gita more deeply, fill laws that had no teaching, and close tradition gaps (Confucianism was entirely absent). Every locus below was web-verified against SuttaCentral, the Stanford Encyclopedia, and named print translations; the same convergence bar applies (no structural rhyme, no node). Confidence labels as before.
+
+### T15 · A Journey of a Thousand Miles — Taoism
+- **Source:** Tao Te Ching, chapter **64** ("a journey of a thousand *li* begins beneath one's feet").
+- **Translators:** D. C. Lau (Penguin, 1963); Red Pine (Bill Porter).
+- **Converges with:** Activation Energy (fills an empty law). Both put the cost at the threshold, not the distance.
+- **Misreading:** the popular "begins with a single step" reframes it as a heroic leap. The truer rendering is "beneath one's feet": start where you stand, reach the far by tending the near. **Verified.**
+
+### T16 · Drop by Drop — Buddhism
+- **Source:** Dhammapada **121-122** ("drop by drop the water-pot is filled").
+- **Translators:** Acharya Buddharakkhita (BPS, 1985); Gil Fronsdal (2005).
+- **Converges with:** Compounding (fills an empty law).
+- **Misreading:** quoted as cosy gradualism about good deeds. The pair is a warning too: v.121 fills the pot with harm by the same law. Cite 121 **and** 122 or you lose the sign-agnostic mechanism. **Verified.**
+
+### T17 · The Turning Wheel (yajna) — Bhagavad Gita
+- **Source:** Bhagavad Gita **3.14-3.16** (the self-sustaining *chakra*).
+- **Translators:** Franklin Edgerton (Harvard, 1944); Barbara Stoler Miller (1986).
+- **Converges with:** Feedback Loops (fills an empty law). A closed cycle whose links each feed the next; 3.16 names the open-loop failure.
+- **Misreading:** read as fire-ritual obligation. The Gita widens *yajna* into reciprocal interdependence; the sin is stopping the cycle of giving. **Verified.**
+
+### T18 · Indra's Net — Buddhism (Huayan)
+- **Source:** the Jewel Net of Indra, a Huayan doctrine systematised by **Fazang** from the *Avatamsaka (Flower Garland) Sutra*. **FLAG: there is no chapter and verse.**
+- **Citation:** Francis H. Cook, *Hua-yen Buddhism: The Jewel Net of Indra* (1977); for the sutra, Thomas Cleary, *The Flower Ornament Scripture*.
+- **Converges with:** Network Effects (fills an empty law). The limit case where every node's value is purely its reflection of all the others.
+- **Misreading:** cited as a numbered Avatamsaka line, or as Theravada. It is a commentarial Huayan image (Fazang). Do not give it a sutta number. **Verified (with the no-verse flag).**
+
+### T19 · The Use of Emptiness — Taoism
+- **Source:** Tao Te Ching **11** ("what is not there gives use").
+- **Translators:** D. C. Lau (1963); Gia-fu Feng and Jane English (1972).
+- **Converges with:** The Cost of No Slack (fills the new law) **and** the Law of the Minimum. The hollow is load-bearing; the absent element governs.
+- **Misreading:** softened into "embrace emptiness" mysticism. It is a hard functional claim: the gap is structural. **Verified.**
+
+### T20 · Excess and Deficiency — Confucianism (closes the Confucian gap)
+- **Source:** Analects **11.16** (D. C. Lau numbering; **11.15 or 11.17** in Legge-style editions). "*Guo you bu ji*", to go too far is as bad as to fall short.
+- **Translators:** D. C. Lau (Penguin, 1979); Edward Slingerland (2003).
+- **Converges with:** The Unreachable Zero (the interior-optimum / perfectionism law).
+- **Misreading:** read as "moderation = the average." Confucius's mean is contextual fitness, not an arithmetic midpoint. **Verified (edition flag noted).**
+
+### T21 · The Three Gunas — Bhagavad Gita
+- **Source:** Bhagavad Gita **14.5-14.8** (the three gunas *bind*); **14.25** *gunatita*, going beyond.
+- **Translators:** Swami Gambhirananda (with Shankara, 1984); Winthrop Sargeant (interlinear).
+- **Converges with:** Local Optima. Stable basins that bind; freedom is leaving the basin, not optimising within it.
+- **Misreading:** treated as a personality typology. The gunas are dynamic forces that trap; the point is escaping the basin, not being typed. **Verified.**
+
+### T22 · The Ever-Full Ocean (sthitaprajna) — Bhagavad Gita
+- **Source:** Bhagavad Gita **2.70** (desires enter as rivers enter the level-holding sea); the sage of steady wisdom, **2.54-2.72**.
+- **Translators:** Eknath Easwaran (1985); Barbara Stoler Miller (1986).
+- **Converges with:** Homeostasis (a literal regulated-level image, tighter than the Samatva→homeostasis link).
+- **Misreading:** read as numbness. 2.55 frames it as positive contentment in the Self; the level is defended, not the feelings amputated. **Verified.**
+
+### T23 · Practice and Non-Attachment (abhyasa + vairagya) — Bhagavad Gita
+- **Source:** Bhagavad Gita **6.35** (the restless mind curbed by repeated practice and dispassion), answering 6.34.
+- **Translators:** Barbara Stoler Miller (1986); Eknath Easwaran (1985).
+- **Converges with:** Inertia (fills an empty law). Sustained repeated force, not one push. **Caveat (flagged):** the fit is good but partial — inertia is strictly resistance-to-change-of-motion; the verse is about taming restlessness. Best available candidate, noted as such.
+- **Misreading:** *vairagya* as world-hating renunciation. It is non-clinging, the grip that lets practice land. **Verified.**
+
+### T24 · The Obstacle Is the Way — Stoicism (Marcus Aurelius)
+- **Source:** *Meditations* **5.20** ("what stands in the way becomes the way").
+- **Translator:** Gregory Hays (2002) — the famous wording is his.
+- **Converges with:** Antifragility (the gain-from-disorder mechanism, tighter than the acceptance/preparation of Amor Fati and Premeditatio).
+- **Misreading:** "every obstacle is secretly good" overshoots; the punchy phrasing is Hays's. Marcus limits it to what does not touch the will. **Verified (translator-artifact flagged).**
+
+### T25 · Shu — Confucianism
+- **Source:** Analects **15.24** (**15.23** in some editions); also 12.2. "Do not impose on others what you would not want yourself."
+- **Translators:** D. C. Lau (1979); Arthur Waley (1938).
+- **Converges with:** Action and Reaction. The social third law: imposed force returns.
+- **Misreading:** equated with the positive Golden Rule. Confucius states it **negatively**, as restraint, which is the more precise third-law reading. **Verified (edition flag noted).**
+
+### T26 · Sympatheia — Stoicism (Marcus Aurelius)
+- **Source:** *Meditations* **7.9** (the cosmos as one interwoven living being); also 4.40, 6.38.
+- **Translator:** Gregory Hays (2002).
+- **Converges with:** Emergence (the ontological claim, complementing the View From Above's zoom-out practice).
+- **Misreading:** flattened to a vague "we're all connected." Stoic *sympatheia* is a physical doctrine, one Logos-bound organism. **Verified.**
+
+### T27 · On Loan — Stoicism (Epictetus)
+- **Source:** *Enchiridion* **11** ("never say you have lost a thing, but that you have given it back").
+- **Translators:** Robin Hard (Oxford, 2014); Elizabeth Carter (1758).
+- **Converges with:** Loss Aversion (the new law). Reframing "loss" as "return" disarms the asymmetry that distorts the choice.
+- **Misreading:** read as cold detachment. It is hold-fully-and-lightly, not don't-care. **Verified.**
+
+**Re-pointed:** T03 Svadharma now converges primarily with the new **Social Comparison** law ("run your own race, not a copied one"), keeping Local Optima as the secondary rhyme. This is a tighter fit than the original Local-Optima-only mapping.
+
+## Held back, on purpose (the bar in action)
+
+The teachings review rejected several thematically-close candidates that were vibes, not structural rhymes: the three yogas (a taxonomy of method, not an invariant), the indestructible Self vs the perishable body (asserts a carve-out *from* decay, the opposite of an invariant), metta (an ethical cultivation, no mechanism), and memento mori (a motivational frame). Deferred as redundant or locus-contested: Aristotle's golden mean (Confucius 11.16 already covers the interior-optimum on the empty-tradition bonus), Heraclitus's *panta rhei* (Anicca already owns entropy; wording is reconstructed), Seneca's voluntary discomfort (Antifragility already has three teachings), and *samskara* → Hysteresis (the cleanest locus is Yoga-Sutra, not the Gita, and is contested). Seven laws still carry no teaching (allostatic, hysteresis, first_law, newton2, selection, carrying, powerlaw) plus most of the new behavioural laws, because no tradition offers a genuine structural rhyme. That emptiness is honest, and it is the point.
 
 ## A note on flattening
 

@@ -53,7 +53,7 @@ The recurring failure mode across the whole field is almost never a fully fake i
 
 ## 3. The law catalog (cross-domain)
 
-The 15 laws shipped in the product, with their boundary. The matcher draws from these; each is chosen to be defensible *and* useful, and each carries a "where it breaks."
+This was the original 15-law research seed, each with its boundary. The **shipped catalog has since grown to 35 laws plus 27 convergent teachings**; the app itself is now the source of truth for the catalog, and teaching citations live in [teachings-sources.md](teachings-sources.md). The table below is kept as the founding set, with the later additions summarised under it.
 
 | # | Law | Domain | Confidence | Boundary (where it breaks) |
 |---|-----|--------|-----------|----------------------------|
@@ -73,7 +73,7 @@ The 15 laws shipped in the product, with their boundary. The matcher draws from 
 | 14 | Predictive processing (priors) | Neuroscience | Emerging | Priors bias perception, they don't *manifest* events |
 | 15 | Learned helplessness, corrected | Psychology | Established | Clinical extrapolation is a model; not "try harder" |
 
-**Worth adding next:** Liebig's already in (12). Goodhart already in (9). Strong additions for v2: Lindy effect (durable-idea filter), the honest **Hawthorne effect** as a cautionary tale (Levitt & List 2011 found the original data was "entirely fictional"), and emergence. Avoid as mechanisms: anything using *energy / vibration / frequency / quantum / entropy* mystically.
+**Added since this seed.** v2 grew the set to 26 (Newton's three laws of motion, the 1st and 3rd laws of thermodynamics, natural selection, carrying capacity, emergence, network effects, power laws, the Lindy effect). v3 (2026-06-22) closed a behavioural-economics gap a real-problem stress-test exposed, adding 9: the **Sunk Cost Trap** (Arkes & Blumer 1985), **Loss Aversion** (Kahneman & Tversky 1979), **Present Bias / hyperbolic discounting** (Ainslie 1975; Laibson 1997), **Diminishing Returns** (the marginalists, 1870s), **The Hedonic Treadmill** (Brickman & Campbell 1971), **Social Comparison** (Festinger 1954), **Parkinson's Law** (1955), **The Cost of No Slack / queueing** (Erlang 1909; Little 1961), and the **Tragedy of the Commons** (Hardin 1968; Ostrom 1990). Still avoided as mechanisms: anything using *energy / vibration / frequency / quantum / entropy* mystically.
 
 ---
 

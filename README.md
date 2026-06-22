@@ -8,10 +8,10 @@ Describe a problem in plain words and watch the universal law most likely runnin
 
 ## What it is
 
-A force-directed map of 40 nodes you can pan, zoom, and search:
+A force-directed map of 62 nodes you can pan, zoom, and search:
 
-- **26 laws** across four families (energy & matter, life & regulation, systems & dynamics, number & chance). Real, transferable principles, each cited to its source and labelled by confidence: **Established**, **Emerging**, or **Analogy**.
-- **14 teachings** from the Bhagavad Gita, Stoicism, the Tao, Buddhism, and more, rendered as a separate **Tradition** class (hollow nodes, their own region). A teaching earns a node only when it structurally rhymes with a law already on the map.
+- **35 laws** across four families (energy & matter, life & regulation, systems & dynamics, number & chance). Real, transferable principles, each cited to its source and labelled by confidence: **Established**, **Emerging**, or **Analogy**. The set spans physics and biology through the behavioural economics of everyday decisions (sunk cost, loss aversion, present bias, the hedonic treadmill, social comparison).
+- **27 teachings** from the Bhagavad Gita, Stoicism, the Tao, Buddhism, Confucianism, and more, rendered as a separate **Tradition** class (hollow nodes, their own region). A teaching earns a node only when it structurally rhymes with a law already on the map.
 
 The second part is the interesting one. The same invariant, found twice: once by a scientist measuring a system, once by a sage watching people for three thousand years. Open **Learned Helplessness** and you see the lab result *and* the Gita's nishkama karma *and* Epictetus on control, all pointing at one mechanism. The convergence is the feature.
 
